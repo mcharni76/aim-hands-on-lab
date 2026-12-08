@@ -1,0 +1,4 @@
+local.env
+logs/
+tastybytes-sqlserver-to-snowflake/
+MY_STATUS.md

@@ -1,0 +1,5 @@
+24a6fff1ea302e7e35c5f4835bc8e0776ac8f51379087e1fbd7a83ba870b6bf7  START-HERE.md
+ec01d7b9a0e9107ba724acf26766c6a128e24b61a07ae58896ed12bab38c454d  1-student-guide/aim-hol-self-paced-mac.zip
+d045e5c58673d1e25cd23e9601e218bedf195c8eda8cc8dcff310a1fa7211a95  2-lab-kit/aim-hol-kit.zip
+a0073e5060ce2c8caa431f363aa1c7ceb9c07bb1546871bae710ccb08ea87012  3-smelt/smelt-tastybytes-sql2022-darwin-amd64.zip
+4e047fc2c2c1a48db72a2d4e4cff561fb7639d3a658a2bb8debc51b4f24483ba  3-smelt/smelt-tastybytes-sql2022-darwin-arm64.zip

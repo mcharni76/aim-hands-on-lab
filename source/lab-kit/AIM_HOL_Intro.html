@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIM Hands-On Lab — TastyBytes Source Environment</title>
+<style>
+  :root {
+    --bg: #0b1622; --panel: #112233; --panel2: #16304a; --line: #24476b;
+    --text: #e6eef6; --muted: #9db3c8; --sf: #29b5e8; --sf2: #11567f;
+    --warn: #f5a524; --bad: #f05d5e; --ok: #3ccf91; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 22px 32px 0; background: linear-gradient(135deg, #0e2a44, #0b1622 60%); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 24px; }
+  header h1 span { color: var(--sf); }
+  header p { margin: 6px 0 22px; color: var(--muted); }
+  aside#nav { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; background: #081320; border-right: 1px solid var(--line); padding: 18px 10px; overflow-y: auto; z-index: 10; }
+  aside#nav .brand { font-weight: 700; font-size: 17px; padding: 4px 10px 16px; color: var(--text); }
+  aside#nav .brand span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  aside#nav .grp { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--sf); padding: 14px 10px 6px; font-weight: 600; }
+  aside#nav button { display: block; width: 100%; text-align: left; background: transparent; color: var(--muted); border: 0; border-left: 3px solid transparent; padding: 8px 12px; font-size: 14px; cursor: pointer; border-radius: 0 6px 6px 0; }
+  aside#nav button:hover { color: var(--text); background: #0f2236; }
+  aside#nav button.active { color: var(--text); background: var(--panel2); border-left-color: var(--sf); }
+  #page { margin-left: 250px; }
+  @media (max-width: 900px) { aside#nav { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); } #page { margin-left: 0; } }
+  main { padding: 26px 32px 60px; max-width: 1400px; margin: 0 auto; }
+  section { display: none; animation: fade .25s; }
+  section.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  h2 { margin: 0 0 6px; font-size: 20px; }
+  h3 { margin: 0 0 8px; font-size: 16px; color: var(--sf); }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .card.click { cursor: pointer; transition: border-color .15s, transform .15s; }
+  .card.click:hover { border-color: var(--sf); transform: translateY(-2px); }
+  .kpi { font-size: 30px; font-weight: 700; color: var(--sf); }
+  .kpi-l { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin: 2px 4px 2px 0; }
+  .p-sf { background: #0f3b57; color: #7fd6f5; } .p-warn { background: #4a3410; color: #ffcf73; }
+  .p-bad { background: #4d1d1e; color: #ff9c9c; } .p-ok { background: #0f3d2c; color: #7ff0bd; }
+  .p-v { background: #2e2452; color: #cbb8ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code, pre { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  code { background: #0a1a2a; padding: 1px 5px; border-radius: 4px; color: #9fe1ff; }
+  pre { background: #07121d; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow: auto; line-height: 1.5; margin: 0; }
+  .kw { color: #c792ea; } .ty { color: #ffcb6b; } .cm { color: #637d97; font-style: italic; } .st { color: #c3e88d; }
+  .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 170px; background: var(--panel); border: 1px solid var(--line); padding: 14px; position: relative; cursor: pointer; }
+  .step:first-child { border-radius: 10px 0 0 10px; } .step:last-child { border-radius: 0 10px 10px 0; }
+  .step.active, .step:hover { background: var(--panel2); border-color: var(--sf); }
+  .step .n { color: var(--sf); font-weight: 700; font-size: 12px; }
+  .step .t { font-weight: 600; margin-top: 4px; }
+  .detail { margin-top: 14px; }
+  .er-wrap { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+  @media (max-width: 1100px) { .er-wrap { grid-template-columns: 1fr; } }
+  svg text { font-family: inherit; }
+  .node rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; rx: 8; cursor: pointer; transition: all .15s; }
+  .node:hover rect, .node.sel rect { stroke: var(--sf); fill: var(--panel2); }
+  .node.dim { opacity: .3; } .edge.dim { opacity: .1; }
+  .node .tn { fill: var(--text); font-weight: 600; font-size: 13px; pointer-events: none; }
+  .node .ts { fill: var(--muted); font-size: 10.5px; pointer-events: none; }
+  .edge { stroke: #3b6a96; stroke-width: 1.6; fill: none; stroke-dasharray: 6 5; animation: dash 1.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -22; } }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .75; } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(41,181,232,.0); } 50% { box-shadow: 0 0 0 6px rgba(41,181,232,.25); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  .pipe-node rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; transition: all .3s; cursor: pointer; }
+  .pipe-node.on rect { stroke: var(--sf); fill: var(--panel2); }
+  .pipe-node.done rect { stroke: var(--ok); }
+  .pipe-node text { fill: var(--text); font-size: 12px; pointer-events: none; }
+  .pipe-node .s { fill: var(--muted); font-size: 10.5px; }
+  .pipe-link { stroke: #24476b; stroke-width: 3; fill: none; }
+  .pipe-flow { stroke: var(--sf); stroke-width: 3; fill: none; stroke-dasharray: 8 10; animation: dash 1s linear infinite; }
+  .term { background: #050d15; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; min-height: 170px; line-height: 1.55; }
+  .term .ln { animation: slideIn .25s ease both; white-space: pre-wrap; }
+  .term .ok { color: var(--ok); } .term .cmd { color: #9fe1ff; } .term .dim { color: var(--muted); }
+  .must { border: 2px solid var(--warn); background: linear-gradient(135deg, #2a2010, #1a1508); border-radius: 12px; padding: 18px; margin: 16px 0; animation: glow 2.4s ease-in-out infinite; }
+  .must h3 { color: var(--warn); }
+  .field { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin: 8px 0; }
+  .field input { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: #0a1a2a; color: var(--text); font-family: inherit; }
+  .btn { background: var(--sf2); color: #fff; border: 1px solid var(--sf); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .btn:hover { background: var(--sf); }
+  .launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .launch .card { position: relative; animation: slideIn .4s ease both; }
+  .launch .num { position: absolute; top: -10px; left: -10px; width: 28px; height: 28px; border-radius: 50%; background: var(--sf); color: #04121d; font-weight: 700; display: grid; place-items: center; }
+  .gate { display: inline-block; animation: pulse 1.8s ease-in-out infinite; }
+  .edge.hl { stroke: var(--sf); stroke-width: 2.6; }
+  .legend { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .callout { border-left: 4px solid var(--warn); background: #2a2010; padding: 12px 14px; border-radius: 6px; margin: 14px 0; }
+  .callout.info { border-color: var(--sf); background: #0d2638; }
+  .callout.bad { border-color: var(--bad); background: #2c1415; }
+  .arch { display: grid; grid-template-columns: 1fr 120px 1fr; gap: 0; align-items: center; }
+  .arch .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .arrow { text-align: center; color: var(--sf); font-size: 13px; }
+  .arrow div { font-size: 34px; line-height: 1; animation: pulse 1.6s ease-in-out infinite; display: inline-block; }
+  .tabs2 { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs2 button { background: var(--panel); border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tabs2 button.active { color: var(--text); border-color: var(--sf); background: var(--panel2); }
+  input[type=search] { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: #0a1a2a; color: var(--text); margin-bottom: 12px; }
+  .ssis-node { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; cursor: pointer; }
+  .ssis-g:hover .ssis-node, .ssis-g.sel .ssis-node { stroke: var(--sf); fill: var(--panel2); }
+  .ssis-g text { fill: var(--text); font-size: 12px; pointer-events: none; }
+  .ssis-g .k { fill: var(--muted); font-size: 10px; }
+  .ssis-edge { stroke: #3b6a96; stroke-width: 1.8; fill: none; marker-end: url(#ar); stroke-dasharray: 6 5; animation: dash 1.2s linear infinite; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; border-top: 1px solid var(--line); }
+  .check { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .check input { accent-color: var(--sf); width: 16px; height: 16px; margin-top: 2px; }
+  .progress { height: 8px; background: #0a1a2a; border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+  .progress div { height: 100%; background: var(--sf); width: 0; transition: width .3s; }
+</style>
+</head>
+<body>
+<aside id="nav">
+  <div class="brand">❄ AIM HOL<span>TastyBytes · SQL Server → Snowflake</span></div>
+  <div class="grp">Before the workshop</div>
+  <button data-s="plan" class="active">Get your laptop ready</button>
+  <div class="grp">Understand the lab</div>
+  <button data-s="overview">Lab overview</button>
+  <button data-s="env">Environment</button>
+  <button data-s="schema">Schema &amp; relationships</button>
+  <button data-s="code">View, UDF &amp; procedure</button>
+  <button data-s="ssis">SSIS package</button>
+  <button data-s="ewi">Migration hotspots</button>
+  <div class="grp">Run the lab</div>
+  <button data-s="scripts">Setup scripts</button>
+  <button data-s="aim">Launch AIM</button>
+  <button data-s="answers">Answer sheet</button>
+  <button data-s="settings">AIM settings &amp; profiles</button>
+  <button data-s="journey">Lab journey &amp; checklist</button>
+</aside>
+<div id="page">
+<header>
+  <h1>Snowflake AIM Hands-On Lab — <span>TastyBytes</span> SQL Server → Snowflake</h1>
+  <p>An interactive tour of the lab environment, the source database, its code objects and the SSIS package you'll migrate.</p>
+  
+</header>
+
+<main>
+<!-- ============================ BEFORE THE WORKSHOP ============================ -->
+<section id="plan" class="active">
+  <h2>Before the workshop: get your laptop ready</h2>
+  <p class="sub">The live session is all about migrating with AIM, so everything that can go wrong on a laptop is done <b>beforehand</b>. Your facilitator runs a short <b>prep call</b> to help. Join it with the kit unzipped and your <code>local.env</code> filled in.</p>
+  <h3 id="prereqs" style="margin-top:6px">Prerequisites: have these before the prep call (macOS or Windows)</h3>
+  <div class="grid g2">
+    <div class="card" style="border-top:3px solid var(--sf)">
+      <h3>1 · Target Snowflake account</h3>
+      <ul>
+        <li><b>Any non-production Snowflake account</b>; a <b>free trial works</b></li>
+        <li>A <b>role that can create databases, schemas and warehouses</b> (<code>ACCOUNTADMIN</code> in a trial)</li>
+        <li>A <b>warehouse</b> the role can use, set on your connection</li>
+        <li><b>Cortex AI</b>: cross-region enabled and access to <code>claude-opus-5</code></li>
+        <li><b>Reachable from your network</b>: if the account has a network policy, your IP/VPN must be allowed</li>
+        <li>A <b>Snowflake CLI connection</b> to it (<code>snow connection add</code>)</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--sf)">
+      <h3>2 · Tools and applications</h3>
+      <ul>
+        <li><b>Snowflake CLI</b> and the <b>Snowflake AIM application</b> (with its <code>scai</code> CLI on your PATH)</li>
+        <li><b>Git</b> and <b>Python 3.10 or later</b></li>
+        <li><b>Docker Desktop</b> or <b>Podman 6+</b> (Podman 5 can't run SQL Server)</li>
+        <li><b>Microsoft ODBC Driver 18</b> for SQL Server (AIM's data migration)</li>
+      </ul>
+      <h3>3 · Your computer</h3>
+      <ul>
+        <li>4 GB+ memory for the container, ~5 GB disk, port 1433 free</li>
+        <li>The <b>SMELT build for your OS</b>, unzipped next to the kit folder</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>macOS notes</h3>
+      <ul>
+        <li>macOS 13+. On Apple Silicon, install <b>Rosetta</b> (SQL Server is x64 only)</li>
+        <li>Installs via Homebrew: <code>snowflake-cli</code>, <code>python</code>, <code>msodbcsql18</code>; Git via <code>xcode-select --install</code></li>
+        <li>Podman: 6+ with <code>rosetta = true</code></li>
+        <li>Setup: the helper scripts <code>00</code>–<code>05</code>. <code>bash 00_prereqs.sh</code> checks all of the above and prints each fix; <code>--fix</code> links <code>scai</code> and clears SMELT's quarantine flag</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Windows notes</h3>
+      <ul>
+        <li>Windows 10/11 <b>x64</b> with virtualization on; Docker Desktop with the <b>WSL 2</b> backend (no Rosetta needed)</li>
+        <li>Installs via <code>winget</code>: <code>Git.Git</code>, <code>Python.Python.3.12</code>, <code>Docker.DockerDesktop</code>; Snowflake CLI and ODBC Driver 18 via their installers</li>
+        <li>Add the folder containing <code>scai.exe</code> (inside the AIM app) to your PATH</li>
+        <li>Setup: follow <b><code>WINDOWS_SETUP.md</code></b>, the same steps as PowerShell commands to copy</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>Same lab on both:</b> only <i>how</i> you run the setup differs. The gates, the live session in AIM and the Answer Sheet are identical on macOS and Windows.</div>
+
+  <div class="flow" id="planFlow"></div>
+  <div class="card detail" id="planInfo"></div>
+
+  <h3 style="margin-top:24px">The prep call (about 45 min, a few days before)</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Bring</h3>
+      <ul>
+        <li>Your laptop, with <b>Docker Desktop</b> (or Podman 6+) installed and running</li>
+        <li><b>SMELT for your OS</b>, unzipped next to the kit folder (shipped separately from the kit: <code>…-darwin-arm64.zip</code> for Apple Silicon Macs, <code>…-windows-amd64.zip</code> for Windows)</li>
+        <li><b>SMELT</b> downloaded separately (the build for your OS) and unzipped <b>next to</b> the kit folder</li>
+        <li>The lab kit unzipped, with your <code>local.env</code> created (see the <a href="#" onclick="goto('scripts');return false" style="color:var(--sf)">Setup Scripts</a> page)</li>
+        <li>Your Snowflake login working: <code>snow connection list</code></li>
+        <li>The Snowflake AIM app installed</li>
+      </ul>
+      <p class="kpi-l">Stuck on anything? Say so on the call; a co-facilitator can help you in a breakout room.</p>
+    </div>
+    <div class="card">
+      <h3>What you'll run <span class="kpi-l">(macOS commands; Windows: same steps in <code>WINDOWS_SETUP.md</code>)</span></h3>
+      <table id="clinicT"></table>
+    </div>
+  </div>
+  <h3>Your four gates: all green before the live session</h3>
+  <div class="grid g4" id="gates"></div>
+  <h3 style="margin-top:20px">Common problems and the fix</h3>
+  <div class="card" style="padding:0 8px"><table id="triageT"></table></div>
+</section>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section id="overview">
+  <h2>Welcome to the lab</h2>
+  <p class="sub">You are the data team of <b>Tasty Bytes</b>, a fictitious global food-truck company. Its operational database runs on SQL Server with a nightly SSIS job, and you'll move all of it to Snowflake with <b>Snowflake AIM</b>.</p>
+
+  <div class="must" style="cursor:pointer" onclick="goto('scripts')">
+    <h3>Before you begin: three things, in this order</h3>
+    <p><b>1.</b> Create your personal <code>local.env</code> (name + Snowflake connection). <b>2.</b> Run the four setup scripts. <b>3.</b> Only then launch the AIM app, which does the migration. <span style="color:var(--sf)">Open the Setup Scripts tab →</span></p>
+  </div>
+
+  <div class="grid g4">
+    <div class="card"><div class="kpi">11</div><div class="kpi-l">Tables (10 business + 1 ETL log)</div></div>
+    <div class="card"><div class="kpi">185</div><div class="kpi-l">Sample rows across 10 tables</div></div>
+    <div class="card"><div class="kpi">1 · 1 · 1</div><div class="kpi-l">View · Scalar UDF · Stored procedure</div></div>
+    <div class="card"><div class="kpi">1</div><div class="kpi-l">SSIS package (<code>daily_sales_agg.dtsx</code>)</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>What is Snowflake AIM?</h3>
+      <p>A collaborative desktop app that guides a migration from start to finish and keeps its state between sessions:</p>
+      <ul>
+        <li><b>Assess</b> the source and plan deployment waves that respect object dependencies</li>
+        <li><b>Convert</b> T-SQL with SnowConvert AI's deterministic rules, then fix what's left with AI, applying each fix across the project</li>
+        <li><b>Test and fix</b> automatically: generated tests check converted code against source baselines</li>
+        <li><b>Deploy</b> objects in waves, <b>migrate</b> data and <b>validate</b> it at several levels</li>
+        <li><b>Replatform ETL</b>: SSIS → a dbt project on Snowflake</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What you'll learn</h3>
+      <ul>
+        <li>Connect AIM to a SQL Server source and to your Snowflake account</li>
+        <li>Use the assessment to plan deployment waves</li>
+        <li>Convert T-SQL objects and resolve EWIs (Errors, Warnings, Issues)</li>
+        <li>Deploy, migrate data and validate it against the source</li>
+        <li>Convert an SSIS package into dbt Projects on Snowflake</li>
+      </ul>
+      <div class="callout info">This schema is <b>built to be tricky</b>. It uses T-SQL constructs such as computed columns, <code>ROWVERSION</code>, <code>MONEY</code>, <code>NTEXT</code>, <code>SPARSE</code> and <code>TOP n PERCENT</code>, so you'll see real conversion findings rather than a perfectly clean run.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">The business domain at a glance</h3>
+  <div class="grid g3" id="domains"></div>
+</section>
+
+<!-- ============================ ENVIRONMENT ============================ -->
+<section id="env">
+  <h2>Lab environment</h2>
+  <p class="sub">The source runs in a container on your laptop, created by <b>SMELT</b> (Source Migration Environment Local Toolkit). The target is your Snowflake account.</p>
+
+  <div class="arch">
+    <div class="box">
+      <h3>Source · your laptop</h3>
+      <table>
+        <tr><th>Engine</th><td>SQL Server 2022 Developer (CU28, 16.0.4325.4) on Ubuntu 22.04</td></tr>
+        <tr><th>Runtime</th><td>Docker Desktop <b>or</b> Podman 6+. SQL Server is an x64 image: it runs natively on Windows x64 and Intel Macs, and under Rosetta on Apple Silicon Macs</td></tr>
+        <tr><th>Container</th><td><code>tastybytes-aim-hol</code> · volume <code>tastybytes-aim-hol-data</code></td></tr>
+        <tr><th>Endpoint</th><td><code>localhost,1433</code></td></tr>
+        <tr><th>Database</th><td><code>TastyBytesDB_&lt;SUFFIX&gt;</code>, e.g. Jane Smith → <code>TastyBytesDB_JSMI</code></td></tr>
+        <tr><th>Schemas</th><td><code>TastyBytes</code>, <code>etl_results</code></td></tr>
+        <tr><th>CLR</th><td>Enabled, <code>clr strict security = 0</code> (needed by the AIM data extractor)</td></tr>
+        <tr><th>AIM login</th><td><code>demo_user</code>: SELECT, EXECUTE and VIEW DEFINITION on the whole database (read-only)</td></tr>
+        <tr><th>ETL artifact</th><td><code>platforms/sqlserver/etl/daily_sales_agg.dtsx</code></td></tr>
+      </table>
+    </div>
+    <div class="arrow"><div>⟶</div>Snowflake AIM<br><span style="color:var(--muted)">assess · convert<br>deploy · migrate<br>validate</span></div>
+    <div class="box">
+      <h3>Target · Snowflake</h3>
+      <table>
+        <tr><th>Connection</th><td>Your profile in <code>~/.snowflake/connections.toml</code> (create one with <code>snow connection add</code>)</td></tr>
+        <tr><th>Account</th><td>Any non-production account. A free trial works</td></tr>
+        <tr><th>Role / WH</th><td>A role with <code>CREATE DATABASE</code> (ACCOUNTADMIN in a trial) and <code>USAGE</code> + <code>OPERATE</code> on a warehouse</td></tr>
+        <tr><th>AI model</th><td><code>claude-opus-5</code> via Cortex (CORTEX_USER or CORTEX_AGENT_USER, both granted to PUBLIC by default)</td></tr>
+        <tr><th>Cross-region</th><td><code>CORTEX_ENABLED_CROSS_REGION</code> not DISABLED (e.g. <code>ANY_REGION</code>, or <code>AWS_EU</code> for EU processing)</td></tr>
+        <tr><th>Metadata DB</th><td><code>SNOWCONVERT_AI</code>, created by AIM on first use</td></tr>
+        <tr><th>SPCS</th><td>Optional. Only needed to run data-migration workers on Snowflake compute; they can also run on your laptop</td></tr>
+      </table>
+      <div class="callout info" style="margin-bottom:0">AIM uses <b>two connections</b>, which can be the same one: an <b>AI (Cortex)</b> connection and a <b>Target</b> connection. Most participants use one connection for both.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">SMELT commands</h3>
+  <div class="grid g4">
+    <div class="card"><code>smelt setup</code><p class="kpi-l">Provision the container and load TastyBytes</p></div>
+    <div class="card"><code>smelt status</code><p class="kpi-l">Health check plus object counts</p></div>
+    <div class="card"><code>smelt rebuild</code><p class="kpi-l">Drop and reload the database in place</p></div>
+    <div class="card"><code>smelt teardown</code><p class="kpi-l">Remove the container and volume</p></div>
+  </div>
+  <div class="callout"><b>Podman users:</b> you need Podman 6+ with <code>[machine] rosetta = true</code>. Podman 5 falls back to QEMU emulation, and SQL Server crashes with <code>SIGSEGV</code>. If you have both runtimes, the scripts pick whichever works; force one with <code>SMELT_RUNTIME=docker|podman</code>.</div>
+</section>
+
+<!-- ============================ SCHEMA ============================ -->
+<section id="schema">
+  <h2>Schema &amp; relationships</h2>
+  <p class="sub">Click a table to see its columns, relationships and migration notes. Its neighbours are highlighted in the diagram.</p>
+  <div class="callout"><b>No foreign keys are declared.</b> Every relationship below is implied by matching column names (for example <code>OrderHeader.CustomerID → Customer.CustomerID</code>). In migration terms, the database enforces no referential integrity, so AIM's lineage and your data validation have to infer it.</div>
+  <div class="er-wrap">
+    <div class="card" style="padding:8px">
+      <svg id="er" viewBox="0 0 980 600" width="100%"></svg>
+      <div class="legend">Boxes show table · row count · column count. Lines are implied many-to-one relationships (child → parent). ⚠ marks a table with EWI triggers.</div>
+    </div>
+    <div class="card" id="tdetail"><h3>Select a table</h3><p class="sub">Click any box in the diagram.</p></div>
+  </div>
+</section>
+
+<!-- ============================ CODE OBJECTS ============================ -->
+<section id="code">
+  <h2>View, UDF &amp; stored procedure</h2>
+  <p class="sub">The source has three programmable objects. Each one tests a different part of the conversion.</p>
+  <div class="tabs2" id="codeTabs"></div>
+  <div class="grid g2">
+    <div class="card" id="codeInfo"></div>
+    <div><pre id="codeSrc"></pre></div>
+  </div>
+</section>
+
+<!-- ============================ SSIS ============================ -->
+<section id="ssis">
+  <h2>SSIS package · <code>daily_sales_agg.dtsx</code></h2>
+  <p class="sub">A nightly-style ETL that turns raw orders into a daily sales aggregate for each truck. AIM converts it into a <b>dbt project on Snowflake</b>, orchestrated by Snowflake tasks. Click any component.</p>
+  <div class="grid g2">
+    <div class="card" style="padding:8px">
+      <svg id="ssisSvg" viewBox="0 0 640 700" width="100%">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#3b6a96"/></marker></defs>
+      </svg>
+    </div>
+    <div>
+      <div class="card" id="ssisInfo"><h3>Select a component</h3></div>
+      <div class="callout bad"><b>Heads-up:</b> the destination <code>[TastyBytes].[DailySalesAgg]</code> is <b>not created</b> by the SMELT DDL. It exists only as the package's target, so expect AIM or dbt to create it as a model.</div>
+      <div class="callout info"><b>Why the package isn't executed:</b> running SSIS needs <code>dtexec</code>, <code>SSISDB</code> and SQL Agent, which this Linux container doesn't have. AIM only needs the <code>.dtsx</code> file. Its connection reference <code>Project.ConnectionManagers[localhost.TastyBytesDB_&lt;SUFFIX&gt;.etl_user]</code> was retargeted to your database during setup. The login <code>etl_user</code> is never created.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EWI ============================ -->
+<section id="ewi">
+  <h2>Migration hotspots</h2>
+  <p class="sub">These source constructs will surface as SnowConvert EWIs (Errors, Warnings, Issues) or need a design decision. Filter by keyword.</p>
+  <input type="search" id="ewiQ" placeholder="Filter, e.g. MONEY, computed, OrderDetail…">
+  <div class="card" style="padding:0 8px"><table id="ewiT"></table></div>
+</section>
+
+<!-- ============================ SCRIPTS ============================ -->
+<section id="scripts">
+  <h2>Setup scripts: from a bare laptop to an AIM project in four commands</h2>
+  <p class="sub">Everything before the migration itself is scripted in the lab folder. Every script has <code>--help</code>, runs one stage at a time with <code>--stage</code> / <code>--section</code>, and supports <code>--dry-run</code> so you can show the commands before running them. The migration itself is done in the <b>AIM app</b>.</p>
+
+  <div class="card" style="padding:10px">
+    <svg id="pipe" viewBox="0 0 1100 170" width="100%"></svg>
+    <div style="display:flex;gap:8px;align-items:center;margin:4px 8px 8px"><button class="btn" id="playBtn">▶ Play the setup</button><button class="btn" id="resetBtn" style="background:transparent">Reset</button><span class="kpi-l">An animated walkthrough of what each step does and what you should see</span></div>
+    <div class="term" id="term"><span class="dim">Press ▶ Play, or click any step above.</span></div>
+  </div>
+
+  <div class="must">
+    <h3>⚠ Step 0 for every participant: create your own <code>local.env</code></h3>
+    <p>The scripts are shared and identical for everyone. Your personal values live <b>only</b> in <code>local.env</code>, a small file next to the scripts that you create once. Without it, every script stops and tells you what is missing. <b>Never share or commit your <code>local.env</code>.</b></p>
+    <div class="grid g2">
+      <div>
+        <div class="field"><label>Your full name</label><input id="inName" placeholder="Jane Smith"></div>
+        <div class="field"><label>Snowflake connection</label><input id="inConn" placeholder="my-snowflake-conn"></div>
+        <div class="field"><label>Warehouse (optional)</label><input id="inWh" placeholder="COMPUTE_WH"></div>
+        <div class="field"><label>Role (optional)</label><input id="inRole" placeholder="ACCOUNTADMIN"></div>
+        <p class="kpi-l">Don't know your connection name? Run <code>snow connection list</code>, or create one with <code>snow connection add</code>. It must be a role that can create databases.</p>
+        <table id="derived"></table>
+      </div>
+      <div>
+        <p class="kpi-l">Your <code>local.env</code>, generated as you type. Copy it into the lab folder:</p>
+        <pre id="envOut"></pre>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="copyEnv">Copy file content</button><button class="btn" id="copyCmd" style="background:transparent">Copy as shell command</button></div>
+        <p class="kpi-l" id="envMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h3>Why script it?</h3><ul><li><b>Repeatable:</b> every participant gets the same setup, and a reset takes minutes</li><li><b>Faster:</b> no clicking through setup screens, and no AI-agent round-trips that cost tokens</li><li><b>Explainable:</b> each stage maps to a lab step you can demo on its own</li></ul></div>
+    <div class="card"><h3>Two config files</h3><p><code>local.env</code> is <b>yours</b>: name and Snowflake connection, created by every participant. <code>hol.env</code> is <b>shared</b>: it derives everything else from your values (suffix, database, project and source connection names), so don't edit it.</p></div>
+    <div class="card"><h3>How to run</h3><p>1. <code>cp local.env.example local.env</code> and set your <code>FULL_NAME</code> and <code>SF_CONN</code>. That's the only file you edit.<br>2. Run each script with <code>bash &lt;script&gt;</code> from the lab folder (no <code>chmod</code> needed). Logs go to <code>logs/</code>.</p><pre>cd &lt;lab-folder&gt;
+cp local.env.example local.env</pre></div>
+  </div>
+  <div class="flow" id="scFlow" style="margin-top:16px"></div>
+  <div class="grid g2 detail">
+    <div class="card" id="scInfo"></div>
+    <div class="card"><h3>Stages <span class="kpi-l">(click a row to copy its command)</span></h3><table id="scStages"></table><p class="kpi-l" id="copied"></p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>What you should see when it works</h3><table>
+    <tr><th>Prerequisites</th><td>Every line ✓ (warnings are informational), "0 failed"</td></tr>
+    <tr><th>Source</th><td><code>localhost,1433</code> / <code>TastyBytesDB_&lt;SUFFIX&gt;</code>: 11 tables, 1 view, 2 routines</td></tr>
+    <tr><th>scai CLI</th><td>Same version as your AIM app, linked at <code>~/.local/bin/scai</code></td></tr>
+    <tr><th>AIM project</th><td><code>TastyBytes_&lt;SUFFIX&gt;_SQLServer_Migration</code> in <code>tastybytes-sqlserver-to-snowflake/</code>, with a <code>MIGRATION_PROJECT_…</code> ID</td></tr>
+    <tr><th>Connections</th><td>Snowflake = your <code>SF_CONN</code>; source <code>smelt-tastybytes-&lt;suffix&gt;</code>, connection test <b>Success</b>, <code>project doctor</code> reports 0 problems</td></tr>
+    <tr><th>Then</th><td><code>--stage extract</code>, or open the project folder in AIM, to start the migration</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ ANSWER SHEET ============================ -->
+<section id="answers">
+  <h2>Answer sheet: what to answer in AIM</h2>
+  <p class="sub">Every question AIM asks in this lab, in order, with the answer and why. Built from a complete run. Pick AIM's <b>(recommended)</b> option unless this sheet says otherwise. The same content is in <code>ANSWER_SHEET.md</code>.</p>
+  <div class="tabs2" id="ansTabs"></div>
+  <input type="search" id="ansQ" placeholder="Search, e.g. sandbox, ODBC, DailySalesAgg, validation…">
+  <div class="card" style="padding:0 8px"><table id="ansT"></table></div>
+</section>
+
+<!-- ============================ JOURNEY ============================ -->
+<section id="aim">
+  <h2>When and how to launch the AIM app</h2>
+  <p class="sub">The scripts prepare everything; AIM does the migration. Open AIM <b>only once the gate below is green</b>. Opening it earlier just means troubleshooting setup inside the app.</p>
+  <div class="card" style="border-color:var(--ok)">
+    <h3><span class="gate">🚦</span> Gate: all four must be true before you open AIM</h3>
+    <table>
+      <tr><td>①</td><td><code>bash 00_prereqs.sh</code></td><td>ends with <b>0 failed</b></td></tr>
+      <tr><td>②</td><td><code>bash 01_source.sh</code></td><td>prints <b>✓ source ready</b> with 11 tables / 1 view / 2 routines</td></tr>
+      <tr><td>③</td><td><code>snow sql -c &lt;conn&gt; -f 02_validate_snowflake.sql</code></td><td>shows <code>opus5_check = OK</code> (optional if step 0 passed)</td></tr>
+      <tr><td>④</td><td><code>bash 03_aim_project.sh</code></td><td>connection test <b>Success</b>, profile <code>hol-&lt;suffix&gt;</code> is the default, and <code>project doctor</code> reports <b>0 problems</b></td></tr>
+    </table>
+  </div>
+  <h3 style="margin-top:22px">Then, in the AIM app</h3>
+  <div class="launch" style="margin-top:14px">
+    <div class="card" style="animation-delay:.0s"><div class="num">1</div><h3>Launch</h3><p>Open <b>Snowflake AIM for Data Warehouses</b> from Applications or Spotlight. Keep Docker or Podman running: AIM talks to the SQL Server container.</p></div>
+    <div class="card" style="animation-delay:.1s"><div class="num">2</div><h3>Sign in</h3><p>Sign in with the <b>same Snowflake connection</b> as <code>SF_CONN</code> in your <code>local.env</code>. Use it for both the AI (Cortex) and Target connections.</p></div>
+    <div class="card" style="animation-delay:.2s"><div class="num">3</div><h3>Open the project</h3><p>Open the existing project folder <code>&lt;lab-folder&gt;/tastybytes-sqlserver-to-snowflake</code> that step 3 created. <b>Don't create a new one</b>: the SQL Server source and defaults are already set.</p></div>
+    <div class="card" style="animation-delay:.3s"><div class="num">4</div><h3>Check the header</h3><p>The profile menu should show <b>Profile Name</b> <code>hol-&lt;suffix&gt;</code>, <b>Source</b> <code>smelt-tastybytes-&lt;suffix&gt;</code> and <b>Target</b> = your <code>SF_CONN</code>. <b>Database Bindings: None</b> is expected until <i>convert</i> has run. Then run <code>bash 03_aim_project.sh --stage profile</code> to attach them. If AIM asks for details, use <code>localhost</code> / <code>1433</code> / <code>TastyBytesDB_&lt;SUFFIX&gt;</code> / <code>demo_user</code>.</p></div>
+    <div class="card" style="animation-delay:.4s"><div class="num">5</div><h3>Migrate</h3><p>Follow AIM's guided flow: <b>extract & assess → convert → deploy → migrate & validate data → SSIS to dbt</b>. <b>SSIS:</b> AIM's Migration extras step can't be reopened once it's ticked, so the scripts add the package instead. <code>bash 03_aim_project.sh --stage ssis,convert,profile</code> copies it to <code>etl/ssis/</code> in the project repo and converts it together with the database code (scai needs <code>-e etl/ssis</code> on <i>every</i> convert run).</p></div>
+  </div>
+  <div class="callout info"><b>Track time and credits:</b> run <code>bash 04_usage.sh start</code> right before you open AIM, and <code>bash 04_usage.sh mark &lt;phase&gt;</code> as you enter each phase (extract, convert, deploy, data-migration, validation, ssis-dbt). At the end, run <code>bash 04_usage.sh stop</code>. It prints the duration per phase and your Cortex AI and warehouse credits from <code>ACCOUNT_USAGE</code>. Run <code>report</code> again 2–3 hours later for final numbers, because those views lag.</div>
+  <div class="callout info">On first launch, AIM may install or update SnowConvert AI and its tools itself. Let it finish before opening the project. If a step fails in AIM, re-run the matching script stage (for example <code>bash 03_aim_project.sh --stage test</code>) to tell setup problems apart from migration problems.</div>
+  <div class="callout info"><b>Answer sheet:</b> <code>ANSWER_SHEET.md</code> in the lab folder lists every question AIM asks, in order, with the answer to pick and why. Keep it open next to AIM.</div>
+  <div class="callout"><b>Viewing the assessment report outside AIM:</b> don't use the app's HTML download, which saves only the front page, so every section link breaks (KNOWN_ISSUES K-17). Open <code>&lt;project&gt;/assessment/report/index.html</code> directly, or extract <code>assessment/assessment-report.zip</code> and open its <code>index.html</code>. It needs internet access for its charting scripts.</div>
+  <div class="callout"><b>Hit an issue? Log it.</b> Add it to <code>KNOWN_ISSUES.md</code> in the lab folder using the <code>MIG-NN</code> template (phase, object, repro, expected, actual, workaround), and send it through AIM's blue <b>Feedback</b> button. The file is shared with the SMELT, HOL and AIM teams after the lab.</div>
+  <div class="callout">After the lab, run <code>bash 01_source.sh --stage teardown</code> to free memory and disk. Keep the container until you've finished data validation, because AIM compares Snowflake against it.</div>
+</section>
+
+<section id="settings">
+  <h2>AIM settings, profiles and database bindings</h2>
+  <p class="sub">What AIM reads, where it lives, and why <b>Database Bindings: None</b> is normal until <i>convert</i> has run. Everything below comes from the files the setup scripts create in your project folder.</p>
+
+  <h3>1 · Four layers of configuration</h3>
+  <div class="grid g4" id="layers"></div>
+  <div class="card detail" id="layerInfo"></div>
+
+  <h3 style="margin-top:22px">2 · What a profile is</h3>
+  <div class="grid g2">
+    <div class="card" style="padding:8px"><svg id="profSvg" viewBox="0 0 560 300" width="100%"></svg></div>
+    <div class="card">
+      <p>A <b>profile</b> is a named, <b>personal</b> bundle that answers “where do I read from, where do I deploy to, and with which database names?” It lives in <code>.scai/config/profiles.local.yaml</code> (never committed), so two people can share a project and each keep their own connections.</p>
+      <table>
+        <tr><th>Profile field</th><th>In this lab</th><th>AIM header</th></tr>
+        <tr><td>name</td><td><code>hol-&lt;suffix&gt;</code></td><td>Profile Name</td></tr>
+        <tr><td>source_connection</td><td><code>smelt-tastybytes-&lt;suffix&gt;</code></td><td>Source Connection</td></tr>
+        <tr><td>snowflake_connection</td><td>your <code>SF_CONN</code></td><td>Target Connection</td></tr>
+        <tr><td>database_bindings</td><td><code>.scai/bindings/database-bindings.yaml</code>, after convert</td><td>Database Bindings</td></tr>
+      </table>
+      <p class="kpi-l">Typical use: <code>dev</code> and <code>test</code> profiles that point the same converted code at different Snowflake databases. Switch profiles, not code.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">3 · What database bindings do: watch a token being resolved</h3>
+  <div class="card">
+    <div class="tabs2" id="bindTabs"></div>
+    <div class="grid g3" style="align-items:center">
+      <div><p class="kpi-l">Source T-SQL (as extracted)</p><pre id="bSrc"></pre></div>
+      <div><p class="kpi-l">After <b>convert</b>: a bindable token + <code>database-bindings.yaml</code></p><pre id="bTok"></pre></div>
+      <div><p class="kpi-l">At <b>deploy</b>, with the active profile's bindings</p><pre id="bOut"></pre></div>
+    </div>
+    <p class="kpi-l" style="margin-top:10px">Convert replaces every database name in the code with a <code>${token}</code> and records each token in <code>.scai/bindings/database-bindings.yaml</code>. Deploy substitutes each token with the real Snowflake database for <i>that run</i>. Without bindings, objects go to the deploy database (<code>-d</code>, the AIM_DB default). <b>The examples are illustrative:</b> your real token names and file layout are whatever convert writes. Open <code>.scai/bindings/database-bindings.yaml</code> after convert to see yours.</p>
+  </div>
+
+  <h3 style="margin-top:22px">4 · Why re-run the profile stage after convert? Could it be done earlier?</h3>
+  <div class="card" style="padding:8px"><svg id="tlSvg" viewBox="0 0 1100 190" width="100%"></svg></div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h3>Profile: at project creation ✔</h3><p>A profile is stored <b>inside</b> the project (<code>.scai/config/</code>), and <code>scai profile create</code> checks that both connections exist for that project. So it can't exist before <code>scai init</code>, but it's created in the same run, straight after. That's what <code>03_aim_project.sh</code> does.</p></div>
+    <div class="card"><h3>Bindings: only after convert</h3><p>The token names are produced by convert from the database names it finds in your code. <code>profile create --database-bindings</code> needs an <b>existing</b> file. Writing one by hand earlier means guessing token names, which breaks silently if they don't match.</p></div>
+    <div class="card"><h3>And only needed before deploy</h3><p>Bindings are used at <b>deploy</b> (and source-side deploy and testing). So the rule is: <b>convert → <code>bash 03_aim_project.sh --stage profile</code> → deploy</b>. One re-run, a few seconds, and it can be repeated safely. For a single-database lab like this one, leaving bindings empty also works: everything deploys to the deploy database.</p></div>
+  </div>
+
+  <h3 style="margin-top:22px">5 · Settings reference</h3>
+  <input type="search" id="setQ" placeholder="Filter, e.g. connection, git, bindings, channel…">
+  <div class="card" style="padding:0 8px"><table id="setT"></table></div>
+  <div class="callout info">AIM's own Settings screen and the scai CLI read these same files. If the app and the CLI ever disagree, <code>scai project info</code>, <code>scai profile list</code> and <code>scai project doctor</code> show what is actually configured.</div>
+</section>
+
+<section id="journey">
+  <h2>Lab journey</h2>
+  <p class="sub">Click a phase to see what you'll do. Use the checklist to track your setup.</p>
+  <div class="flow" id="phases"></div>
+  <div class="card detail" id="phaseInfo"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Setup checklist</h3>
+      <div class="progress"><div id="pbar"></div></div><div class="kpi-l" id="ptxt"></div>
+      <div id="checks"></div>
+    </div>
+    <div class="card">
+      <h3>Connection cheat-sheet for AIM</h3>
+      <table>
+        <tr><th>Source type</th><td>SQL Server</td></tr>
+        <tr><th>Host / Port</th><td><code>localhost</code> / <code>1433</code></td></tr>
+        <tr><th>Database</th><td><code>TastyBytesDB_&lt;SUFFIX&gt;</code></td></tr>
+        <tr><th>User</th><td><code>demo_user</code> / <code>SnowflakeMigrations2026!</code></td></tr>
+        <tr><th>Trust cert</th><td>Yes (self-signed container certificate)</td></tr>
+        <tr><th>Snowflake</th><td>Your <code>SF_CONN</code> for both the AI and Target connections</td></tr>
+        <tr><th>AIM project</th><td><code>&lt;lab-folder&gt;/tastybytes-sqlserver-to-snowflake</code> (scai source connection <code>smelt-tastybytes-&lt;suffix&gt;</code>)</td></tr>
+        <tr><th>SSIS input</th><td><code>&lt;smelt-folder&gt;/platforms/sqlserver/etl/daily_sales_agg.dtsx</code></td></tr>
+      </table>
+      <div class="callout info" style="margin-bottom:0">Support: <code>aim-support@snowflake.com</code> · Use the blue <b>Feedback</b> button in AIM to report issues.</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>AIM HOL · TastyBytes is 100% synthetic data · Generated from the SMELT DDL (<code>10_tastybytes_ddl.sql</code>) and SQL Server catalog metadata</footer>
+</div>
+
+<script>
+// ------------------------------------------------------------------ DATA
+const T = {
+  Country: { s:'TastyBytes', rows:8, x:40, y:40, dom:'Geography', desc:'Countries where Tasty Bytes operates, with currency and tax rate.',
+    cols:[['CountryID','INT IDENTITY','PK'],['CountryName','NVARCHAR(100)'],['CountryCode','CHAR(3)'],['CurrencyCode','CHAR(3)'],['TaxRate','DECIMAL(5,2)'],['DisplayName','AS (CountryCode + \' - \' + CurrencyCode)','computed'],['IsActive','BIT'],['CreatedAt','DATETIME'],['ModifiedAt','DATETIME']],
+    ewi:['Computed column DisplayName']},
+  City: { s:'TastyBytes', rows:12, x:40, y:190, dom:'Geography', desc:'Cities with geo-coordinates and population. Trucks are based in a city, and customers have a preferred city.',
+    cols:[['CityID','INT IDENTITY','PK'],['CityName','NVARCHAR(150)'],['CountryID','INT','FK→Country'],['StateProvince','NVARCHAR(100)'],['Latitude','DECIMAL(9,6)'],['Longitude','DECIMAL(9,6)'],['PopulationSize','INT'],['CreatedAt','DATETIME']], ewi:[]},
+  FoodTruck: { s:'TastyBytes', rows:12, x:370, y:190, dom:'Fleet', desc:'The fleet. The truck is the hub of the model: menus, orders, inventory and shifts all hang off it.',
+    cols:[['TruckID','INT IDENTITY','PK'],['TruckGUID','UNIQUEIDENTIFIER ROWGUIDCOL','guid'],['TruckName','NVARCHAR(200)'],['LicensePlate','VARCHAR(20)'],['CityID','INT','FK→City'],['TruckConfig','NVARCHAR(MAX)'],['YearPurchased','INT'],['MaxCapacity','INT'],['IsOperational','BIT'],['CreatedAt','DATETIME'],['ModifiedAt','DATETIME']],
+    ewi:['UNIQUEIDENTIFIER ROWGUIDCOL + NEWID()']},
+  Menu: { s:'TastyBytes', rows:12, x:700, y:40, dom:'Catalog', desc:'A menu is owned by a truck and has a cuisine type, price tier and validity window.',
+    cols:[['MenuID','INT IDENTITY','PK'],['MenuName','NVARCHAR(200)'],['TruckID','INT','FK→FoodTruck'],['CuisineType','NVARCHAR(100)'],['MenuDescription','NTEXT','deprecated'],['BasePriceTier','MONEY'],['IsSeasonalMenu','BIT'],['EffectiveFrom','DATE'],['EffectiveTo','DATE'],['CreatedAt','DATETIME']],
+    ewi:['NTEXT (deprecated)','MONEY type']},
+  MenuItem: { s:'TastyBytes', rows:26, x:700, y:190, dom:'Catalog', desc:'Individual dishes with price, calories and diet flags. PriceWithTax is computed with a hard-coded 8% rate.',
+    cols:[['MenuItemID','INT IDENTITY','PK'],['MenuID','INT','FK→Menu'],['ItemName','NVARCHAR(200)'],['ItemDescription','NVARCHAR(MAX)'],['BasePrice','MONEY'],['CalorieCount','INT'],['IsVegetarian','BIT'],['IsGlutenFree','BIT'],['IsSpicy','BIT'],['PriceWithTax','AS CAST(BasePrice*1.08 AS DECIMAL(10,2))','computed'],['RowVer','ROWVERSION','rowversion'],['CreatedAt','DATETIME']],
+    ewi:['Computed column PriceWithTax','ROWVERSION','MONEY type']},
+  Customer: { s:'TastyBytes', rows:15, x:40, y:360, dom:'Customers', desc:'Loyalty members with contact details, points and a preferred city.',
+    cols:[['CustomerID','INT IDENTITY','PK'],['CustomerGUID','UNIQUEIDENTIFIER','guid'],['FirstName','NVARCHAR(100)'],['LastName','NVARCHAR(100)'],['Email','VARCHAR(255)'],['PhoneNumber','VARCHAR(20)'],['PreferredCityID','INT','FK→City (nullable)'],['LoyaltyPoints','INT'],['MemberSince','DATE'],['IsActive','BIT'],['CreatedAt','DATETIME'],['ModifiedAt','DATETIME']],
+    ewi:['UNIQUEIDENTIFIER + NEWID()']},
+  OrderHeader: { s:'TastyBytes', rows:25, x:370, y:360, dom:'Sales', desc:'One row per order: the customer, the truck, status, payment and totals. A source for the SSIS package.',
+    cols:[['OrderID','INT IDENTITY','PK'],['CustomerID','INT','FK→Customer'],['TruckID','INT','FK→FoodTruck'],['OrderDate','DATETIME'],['CompletedAt','DATETIME (was DATETIMEOFFSET)'],['OrderStatus','VARCHAR(20)'],['TotalAmount','MONEY'],['TipAmount','MONEY'],['PaymentMethod','VARCHAR(30)'],['OrderNotes','NVARCHAR(500)'],['CreatedAt','DATETIME'],['ModifiedAt','DATETIME']],
+    ewi:['MONEY type']},
+  OrderDetail: { s:'TastyBytes', rows:39, x:700, y:360, dom:'Sales', desc:'Order lines with a composite key (OrderID, LineNumber). LineTotal is computed. A source for the SSIS package.',
+    cols:[['OrderID','INT','PK · FK→OrderHeader'],['LineNumber','INT','PK'],['MenuItemID','INT','FK→MenuItem'],['Quantity','INT'],['UnitPrice','SMALLMONEY'],['Discount','SMALLMONEY'],['LineTotal','AS CAST(Qty*UnitPrice-Discount AS DECIMAL(10,2))','computed'],['SpecialRequests','NVARCHAR(300)']],
+    ewi:['Composite primary key','SMALLMONEY','Computed column LineTotal']},
+  Inventory: { s:'TastyBytes', rows:16, x:370, y:30, dom:'Operations', desc:'Ingredient stock held on each truck, with reorder levels. Updated by sp_UpdateInventory.',
+    cols:[['InventoryID','INT IDENTITY','PK'],['TruckID','INT','FK→FoodTruck'],['IngredientName','NVARCHAR(200)'],['QuantityOnHand','DECIMAL(10,2)'],['UnitOfMeasure','VARCHAR(20)'],['ReorderLevel','DECIMAL(10,2)'],['SupplierNotes','NVARCHAR(500) SPARSE','sparse']],
+    ewi:['SPARSE column']},
+  EmployeeShift: { s:'TastyBytes', rows:20, x:370, y:500, dom:'Operations', desc:'Staff shifts on each truck. HoursWorked is computed from StartTime and EndTime.',
+    cols:[['ShiftID','INT IDENTITY','PK'],['EmployeeName','NVARCHAR(200)'],['TruckID','INT','FK→FoodTruck'],['ShiftDate','DATE'],['StartTime','DATETIME (was TIME)'],['EndTime','DATETIME (was TIME)'],['HoursWorked','AS DATEDIFF(MINUTE,Start,End)/60.0','computed'],['Role','VARCHAR(50)'],['HourlyRate','SMALLMONEY']],
+    ewi:['Computed column HoursWorked','SMALLMONEY']},
+  etl_logs: { s:'etl_results', rows:0, x:40, y:520, dom:'ETL', desc:'ETL audit log. The SSIS package writes a start and an end marker on each run. It is empty because the package has never run.',
+    cols:[['LogID','INT IDENTITY','PK'],['name','NVARCHAR(200)'],['execution_date','DATETIME']], ewi:[]},
+};
+const R = [ // child, parent, column
+  ['City','Country','CountryID'],['FoodTruck','City','CityID'],['Customer','City','PreferredCityID'],
+  ['Menu','FoodTruck','TruckID'],['MenuItem','Menu','MenuID'],['OrderHeader','Customer','CustomerID'],
+  ['OrderHeader','FoodTruck','TruckID'],['OrderDetail','OrderHeader','OrderID'],['OrderDetail','MenuItem','MenuItemID'],
+  ['Inventory','FoodTruck','TruckID'],['EmployeeShift','FoodTruck','TruckID'],
+];
+const W = 240, H = 64;
+
+// ------------------------------------------------------------------ NAV
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === b.dataset.s));
+});
+const goto = id => document.querySelector(`#nav button[data-s="${id}"]`).click();
+
+// ------------------------------------------------------------------ DOMAINS
+const DOM = {
+  Geography:['Where we operate','Country → City'], Fleet:['The trucks','FoodTruck is the hub entity'],
+  Catalog:['What we sell','Menu → MenuItem'], Customers:['Who buys','Loyalty members'],
+  Sales:['Transactions','OrderHeader → OrderDetail'], Operations:['Running the trucks','Inventory, EmployeeShift'],
+  ETL:['Pipeline audit','etl_results.etl_logs'] };
+document.getElementById('domains').innerHTML = Object.entries(DOM).map(([d,[t,s]]) => {
+  const tabs = Object.keys(T).filter(k => T[k].dom === d);
+  return `<div class="card click" onclick="goto('schema');selectT('${tabs[0]}')"><h3>${d}</h3><b>${t}</b><p class="kpi-l">${s}</p>${tabs.map(x=>`<span class="pill p-sf">${x}</span>`).join('')}</div>`;
+}).join('');
+
+// ------------------------------------------------------------------ ER DIAGRAM
+const svg = document.getElementById('er'), NS = 'http://www.w3.org/2000/svg';
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); (p||svg).appendChild(e); return e; };
+const center = t => [T[t].x + W/2, T[t].y + H/2];
+R.forEach(([c,p,col]) => {
+  const [x1,y1] = center(c), [x2,y2] = center(p), mx = (x1+x2)/2;
+  const e = el('path', { d:`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, class:'edge' });
+  e.dataset.c = c; e.dataset.p = p;
+});
+Object.entries(T).forEach(([n,t]) => {
+  const g = el('g', { class:'node', transform:`translate(${t.x},${t.y})` }); g.dataset.t = n;
+  el('rect', { width:W, height:H, rx:8 }, g);
+  el('rect', { width:6, height:H, rx:3, style:`fill:${t.s==='etl_results'?'#a78bfa':'#29b5e8'};stroke:none` }, g);
+  const tn = el('text', { x:16, y:26, class:'tn' }, g); tn.textContent = `${t.s}.${n}` + (t.ewi.length ? '  ⚠' : '');
+  const ts = el('text', { x:16, y:46, class:'ts' }, g); ts.textContent = `${t.rows} rows · ${t.cols.length} cols · ${t.dom}`;
+  g.onclick = () => selectT(n);
+});
+function selectT(n) {
+  const t = T[n], rel = R.filter(r => r[0]===n || r[1]===n), nb = new Set([n, ...rel.flat()]);
+  svg.querySelectorAll('.node').forEach(g => { g.classList.toggle('sel', g.dataset.t===n); g.classList.toggle('dim', !nb.has(g.dataset.t)); });
+  svg.querySelectorAll('.edge').forEach(e => { const on = e.dataset.c===n || e.dataset.p===n; e.classList.toggle('hl', on); e.classList.toggle('dim', !on); });
+  const tag = k => !k ? '' : k==='PK' ? '<span class="pill p-ok">PK</span>' : k.startsWith('FK') || k.includes('FK') ? `<span class="pill p-sf">${k}</span>` : `<span class="pill p-warn">${k}</span>`;
+  const used = [];
+  if (['OrderHeader','OrderDetail','etl_logs'].includes(n)) used.push('<span class="pill p-v">SSIS package</span>');
+  if (['OrderHeader','OrderDetail','MenuItem'].includes(n)) used.push('<span class="pill p-v">vw_TopSellingItems</span>');
+  if (n==='Customer') used.push('<span class="pill p-v">fn_FormatCustomerName</span>');
+  if (n==='Inventory') used.push('<span class="pill p-v">sp_UpdateInventory</span>');
+  document.getElementById('tdetail').innerHTML = `
+    <h3>${t.s}.${n}</h3><p>${t.desc}</p>
+    <p><span class="pill p-sf">${t.rows} rows</span><span class="pill p-sf">${t.dom}</span>${t.ewi.map(e=>`<span class="pill p-warn">⚠ ${e}</span>`).join('')}</p>
+    ${used.length ? `<p class="kpi-l">Used by: ${used.join('')}</p>` : ''}
+    <table><tr><th>Column</th><th>Type</th><th></th></tr>${t.cols.map(([c,ty,k])=>`<tr><td><b>${c}</b></td><td><code>${ty}</code></td><td>${tag(k)}</td></tr>`).join('')}</table>
+    <h3 style="margin-top:14px">Relationships</h3>
+    ${rel.length ? '<ul>' + rel.map(([c,p,col]) => c===n
+      ? `<li>Many <b>${n}</b> → one <a href="#" onclick="selectT('${p}');return false" style="color:var(--sf)">${p}</a> via <code>${col}</code></li>`
+      : `<li>One <b>${n}</b> ← many <a href="#" onclick="selectT('${c}');return false" style="color:var(--sf)">${c}</a> via <code>${col}</code></li>`).join('') + '</ul>'
+      : '<p class="kpi-l">Standalone: no relationships.</p>'}`;
+}
+
+// ------------------------------------------------------------------ CODE OBJECTS
+const hl = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/(--[^\n]*)/g,'<span class="cm">$1</span>')
+  .replace(/('[^']*')/g,'<span class="st">$1</span>')
+  .replace(/\b(CREATE|VIEW|FUNCTION|PROCEDURE|AS|SELECT|FROM|INNER|JOIN|ON|WHERE|GROUP BY|ORDER BY|UNION|TOP|PERCENT|DESC|RETURNS|BEGIN|END|DECLARE|RETURN|IF|ELSE|UPDATE|SET|NOCOUNT|IS|NULL|SUM|CAST|UPPER|RTRIM|LTRIM|ISNULL)\b/g,'<span class="kw">$1</span>')
+  .replace(/\b(INT|NVARCHAR|DECIMAL|BIT)\b/g,'<span class="ty">$1</span>');
+const CODE = {
+  'vw_TopSellingItems': { kind:'View', deps:['OrderDetail','OrderHeader','MenuItem'],
+    what:'Returns the top 1% of menu items by quantity sold and by revenue for completed orders, combined with UNION. Each row is tagged with its RankingBasis.',
+    mig:['<b>TOP 1 PERCENT</b> is not supported in a Snowflake SELECT (SSC-EWI-TS0006). It needs a rewrite, for example with <code>QUALIFY PERCENT_RANK()</code> or <code>NTILE</code>.','ORDER BY inside a derived table only works because of TOP. The semantics change once TOP is removed.','UNION, which de-duplicates, versus UNION ALL: an item that ranks on both bases appears twice because RankingBasis differs.','Good candidate to check against source results in AIM\'s test-and-fix loop.'],
+    src:`CREATE VIEW TastyBytes.vw_TopSellingItems AS
+  SELECT * FROM (
+    SELECT TOP 1 PERCENT
+      mi.MenuItemID, mi.ItemName,
+      SUM(od.Quantity)                AS TotalQuantitySold,
+      SUM(od.Quantity * od.UnitPrice) AS TotalRevenue,
+      'By Quantity'                   AS RankingBasis
+    FROM TastyBytes.OrderDetail od
+    INNER JOIN TastyBytes.OrderHeader oh ON od.OrderID = oh.OrderID
+    INNER JOIN TastyBytes.MenuItem  mi ON od.MenuItemID = mi.MenuItemID
+    WHERE oh.OrderStatus = 'Completed'
+    GROUP BY mi.MenuItemID, mi.ItemName
+    ORDER BY SUM(od.Quantity) DESC, mi.MenuItemID
+  ) AS q
+  UNION
+  SELECT * FROM (
+    SELECT TOP 1 PERCENT ... 'By Revenue' AS RankingBasis
+    ...
+    ORDER BY SUM(od.Quantity * od.UnitPrice) DESC, mi.MenuItemID
+  ) AS r;`},
+  'fn_FormatCustomerName': { kind:'Scalar UDF', deps:['Customer'],
+    what:'Takes a CustomerID and returns "LASTNAME, Firstname", with the last name uppercased and both names trimmed.',
+    mig:['A T-SQL scalar UDF that runs a <b>SELECT … INTO a variable</b>. In Snowflake this becomes a SQL UDF with a scalar subquery, or a Snowflake Scripting function.','Uses only portable built-ins (UPPER, LTRIM, RTRIM, ISNULL→COALESCE), so the conversion should be clean.','A good example of a "trivially clean" object to compare against the noisier ones.'],
+    src:`CREATE FUNCTION TastyBytes.fn_FormatCustomerName
+(
+    @P_CustomerID INT
+)
+RETURNS NVARCHAR(402)
+AS
+BEGIN
+    DECLARE @FullName NVARCHAR(402);
+    SELECT @FullName =
+        CAST(
+            UPPER(RTRIM(LTRIM(ISNULL(LastName, '')))) +
+            ', ' +
+            RTRIM(LTRIM(ISNULL(FirstName, '')))
+        AS NVARCHAR(402))
+    FROM TastyBytes.Customer
+    WHERE CustomerID = @P_CustomerID;
+    RETURN @FullName;
+END`},
+  'sp_UpdateInventory': { kind:'Stored procedure', deps:['Inventory'],
+    what:'Restocks a truck\'s inventory. With @Override = 1 it sets QuantityOnHand to @StockCount; with @Override = 0 it adds @StockCount. Returns nothing.',
+    mig:['Converts to a <b>Snowflake Scripting</b> procedure (LANGUAGE SQL). Parameters are referenced with a colon prefix, as in <code>:STOCKCOUNT</code>.','<code>SET NOCOUNT ON</code> has no Snowflake equivalent and is dropped.','Default parameter values (<code>= NULL</code>, <code>= 0</code>, <code>= 1</code>) need attention: Snowflake supports DEFAULT on procedure arguments, but call sites may change.','An early RETURN with no value becomes RETURN with a status string or NULL.'],
+    src:`CREATE PROCEDURE TastyBytes.sp_UpdateInventory
+    @TruckID     INT            = NULL,
+    @StockCount  DECIMAL(10, 2) = 0,
+    @Override    BIT            = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @TruckID IS NULL
+        RETURN;
+    IF @Override = 1
+        UPDATE TastyBytes.Inventory
+        SET QuantityOnHand = @StockCount
+        WHERE TruckID = @TruckID;
+    ELSE
+        UPDATE TastyBytes.Inventory
+        SET QuantityOnHand = QuantityOnHand + @StockCount
+        WHERE TruckID = @TruckID;
+END;`},
+};
+const ct = document.getElementById('codeTabs');
+Object.keys(CODE).forEach((k,i) => { const b = document.createElement('button'); b.textContent = `${CODE[k].kind} · ${k}`; b.onclick = () => showCode(k, b); ct.appendChild(b); if (!i) setTimeout(()=>showCode(k,b)); });
+function showCode(k, b) {
+  ct.querySelectorAll('button').forEach(x => x.classList.toggle('active', x===b));
+  const c = CODE[k];
+  document.getElementById('codeInfo').innerHTML = `<h3>TastyBytes.${k}</h3><span class="pill p-v">${c.kind}</span>
+    <p>${c.what}</p><p class="kpi-l">Depends on: ${c.deps.map(d=>`<a href="#" style="color:var(--sf)" onclick="goto('schema');selectT('${d}');return false">${d}</a>`).join(', ')}</p>
+    <h3>Migration notes</h3><ul>${c.mig.map(m=>`<li>${m}</li>`).join('')}</ul>`;
+  document.getElementById('codeSrc').innerHTML = hl(c.src);
+}
+
+// ------------------------------------------------------------------ SSIS
+const S = [
+  { id:'start', x:200, y:20,  w:240, k:'Execute SQL Task', n:'insert_start_log', d:'Writes a start marker to the audit log.', sql:"INSERT INTO etl_results.etl_logs (name, execution_date)\nVALUES ('pkg_daily_sales_aggregate start', CURRENT_TIMESTAMP);", dbt:'Becomes a dbt <code>on-run-start</code> hook, or a task step before the dbt run.' },
+  { id:'src1', x:40,  y:120, w:240, k:'OLE DB Source', n:'OrderHeader', d:'Reads [TastyBytes].[OrderHeader]: OrderID, TruckID, OrderDate, OrderStatus, TotalAmount, TipAmount.', dbt:'dbt <code>source()</code> / staging model <code>stg_order_header</code>.' },
+  { id:'src2', x:360, y:120, w:240, k:'OLE DB Source', n:'OrderDetail', d:'Reads [TastyBytes].[OrderDetail]: OrderID, Quantity.', dbt:'dbt <code>source()</code> / staging model <code>stg_order_detail</code>.' },
+  { id:'s1',   x:40,  y:210, w:240, k:'Sort', n:'Sort (by OrderID)', d:'Merge Join needs sorted inputs, so the header stream is sorted on OrderID.', dbt:'Disappears. SQL joins don\'t need pre-sorted inputs.' },
+  { id:'s2',   x:360, y:210, w:240, k:'Sort', n:'Sort (by OrderID)', d:'Sorts the detail stream on OrderID for the Merge Join.', dbt:'Disappears.' },
+  { id:'mj',   x:200, y:300, w:240, k:'Merge Join', n:'Merge Join', d:'Joins header to detail on OrderID (one key column). The output carries TruckID, OrderDate, OrderStatus, amounts and Quantity.', dbt:'A SQL <code>JOIN … ON OrderID</code> in an intermediate model.' },
+  { id:'dc',   x:200, y:390, w:240, k:'Data Conversion', n:'Data Conversion', d:'Derives SaleDate from OrderDate (DATETIME → date).', dbt:'<code>OrderDate::DATE AS SaleDate</code>.' },
+  { id:'cs',   x:200, y:480, w:240, k:'Conditional Split', n:'Conditional Split', d:'Keeps only rows where <code>OrderStatus == "Completed"</code> (Case 1). Other statuses go to the default output, which isn\'t used.', dbt:'<code>WHERE OrderStatus = \'Completed\'</code>.' },
+  { id:'ag',   x:200, y:570, w:240, k:'Aggregate', n:'Aggregate', d:'Groups by TruckID and SaleDate. Outputs Quantity, TotalAmount and TipAmount (totals) and OrderCount (count of OrderID). Aggregation types are inferred from the column names.', dbt:'<code>GROUP BY TruckID, SaleDate</code> with SUM and COUNT.' },
+  { id:'dst',  x:200, y:650, w:240, k:'OLE DB Destination', n:'[TastyBytes].[DailySalesAgg]', d:'Loads the aggregate. Note: this table is not created by the SMELT DDL.', dbt:'The final dbt model <code>daily_sales_agg</code> (table or incremental).' },
+  { id:'end',  x:470, y:650, w:160, k:'Execute SQL Task', n:'insert_end_log', d:'Writes an end marker to etl_results.etl_logs after the data flow succeeds.', dbt:'A dbt <code>on-run-end</code> hook, or a final task step.' },
+];
+const SE = [['start','src1'],['start','src2'],['src1','s1'],['src2','s2'],['s1','mj'],['s2','mj'],['mj','dc'],['dc','cs'],['cs','ag'],['ag','dst'],['dst','end']];
+const ss = document.getElementById('ssisSvg'), SH = 46;
+const sEl = (n,a,p) => { const e = document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); (p||ss).appendChild(e); return e; };
+const byId = Object.fromEntries(S.map(s=>[s.id,s]));
+SE.forEach(([a,b]) => { const A = byId[a], B = byId[b];
+  const horiz = A.id==='dst';
+  const d = horiz ? `M${A.x+A.w},${A.y+SH/2} L${B.x-2},${B.y+SH/2}` : `M${A.x+A.w/2},${A.y+SH} C${A.x+A.w/2},${A.y+SH+25} ${B.x+B.w/2},${B.y-25} ${B.x+B.w/2},${B.y-2}`;
+  sEl('path',{ d, class:'ssis-edge' }); });
+sEl('rect',{ x:20, y:100, width:600, height:600, rx:10, fill:'none', stroke:'#24476b', 'stroke-dasharray':'5 5' });
+const lbl = sEl('text',{ x:30, y:116, fill:'#9db3c8', 'font-size':11 }); lbl.textContent = 'Data Flow Task · df_load_daily_sales';
+S.forEach(s => {
+  const g = sEl('g',{ class:'ssis-g', transform:`translate(${s.x},${s.y})` });
+  sEl('rect',{ width:s.w, height:SH, rx:8, class:'ssis-node' }, g);
+  const t1 = sEl('text',{ x:12, y:18, class:'k' }, g); t1.textContent = s.k;
+  const t2 = sEl('text',{ x:12, y:36 }, g); t2.textContent = s.n;
+  g.onclick = () => { ss.querySelectorAll('.ssis-g').forEach(x=>x.classList.remove('sel')); g.classList.add('sel');
+    document.getElementById('ssisInfo').innerHTML = `<h3>${s.n}</h3><span class="pill p-v">${s.k}</span><p>${s.d}</p>
+      ${s.sql ? `<pre>${hl(s.sql)}</pre>` : ''}<h3 style="margin-top:12px">In the dbt conversion</h3><p>${s.dbt}</p>`; };
+});
+document.getElementById('ssisInfo').innerHTML = `<h3>Package logic in one sentence</h3>
+  <p>For each <b>truck</b> and <b>day</b>, total the quantity, sales and tips of <b>completed</b> orders, count them, and load the result into <code>DailySalesAgg</code>, with start and end entries written to the audit log.</p>
+  <h3>Equivalent SQL (what the dbt model will look like)</h3>
+  <pre>${hl(`SELECT oh.TruckID,
+       CAST(oh.OrderDate AS DATE)  AS SaleDate,
+       SUM(od.Quantity)            AS Quantity,
+       SUM(oh.TotalAmount)         AS TotalAmount,
+       SUM(oh.TipAmount)           AS TipAmount,
+       COUNT(oh.OrderID)           AS OrderCount
+FROM TastyBytes.OrderHeader oh
+INNER JOIN TastyBytes.OrderDetail od ON od.OrderID = oh.OrderID
+WHERE oh.OrderStatus = 'Completed'
+GROUP BY oh.TruckID, CAST(oh.OrderDate AS DATE)`)}</pre>
+  <div class="callout" style="margin-bottom:0">⚠ <b>Grain trap:</b> the join runs at order-<i>line</i> level, so TotalAmount and TipAmount (header values) get summed once per line, and COUNT(OrderID) counts lines, not orders. Whether AIM keeps or "fixes" this is a good discussion point when you validate the data.</div>`;
+
+// ------------------------------------------------------------------ EWI TABLE
+const EWI = [
+  ['Computed columns','Country.DisplayName, MenuItem.PriceWithTax, OrderDetail.LineTotal, EmployeeShift.HoursWorked','FDM-TS0014','Become virtual columns or are moved into a view. Data migration loads them as plain values.','warn'],
+  ['ROWVERSION','MenuItem.RowVer','EWI','No Snowflake equivalent. Usually dropped or replaced with a timestamp or a stream.','bad'],
+  ['MONEY / SMALLMONEY','Menu, MenuItem, OrderHeader, OrderDetail, EmployeeShift','Type map','Mapped to NUMBER(19,4) or NUMBER(10,4). Watch rounding in data validation.','warn'],
+  ['NTEXT (deprecated)','Menu.MenuDescription','Type map','Becomes VARCHAR.','warn'],
+  ['UNIQUEIDENTIFIER / ROWGUIDCOL / NEWID()','FoodTruck.TruckGUID, Customer.CustomerGUID','EWI','VARCHAR plus UUID_STRING(). ROWGUIDCOL is dropped.','warn'],
+  ['SPARSE column','Inventory.SupplierNotes','EWI','SPARSE is ignored. Snowflake storage is columnar anyway.','ok'],
+  ['Composite primary key','OrderDetail (OrderID, LineNumber)','Info','Snowflake keeps the PK as metadata only. It is not enforced.','ok'],
+  ['No foreign keys','All relationships','Design','Relationships are implicit, so lineage is inferred from code and joins. Consider declaring FKs (informational) in Snowflake.','warn'],
+  ['TOP n PERCENT','vw_TopSellingItems','SSC-EWI-TS0006','Not supported in Snowflake. Rewrite with a window function.','bad'],
+  ['ORDER BY in derived table','vw_TopSellingItems','Semantic','Only meaningful together with TOP. It must be preserved through the rewrite.','warn'],
+  ['T-SQL scalar UDF with SELECT @var =','fn_FormatCustomerName','Conversion','Converted to a Snowflake SQL UDF or a scripting function.','ok'],
+  ['T-SQL procedure, SET NOCOUNT, defaults','sp_UpdateInventory','Conversion','Converted to a Snowflake Scripting procedure. NOCOUNT is removed.','ok'],
+  ['SET ANSI_PADDING / ANSI_WARNINGS OFF','DDL script session settings','TS0002 / TS0003','Not supported in Snowflake and commented out.','ok'],
+  ['DATETIMEOFFSET → DATETIME, TIME → DATETIME','OrderHeader.CompletedAt, EmployeeShift.Start/EndTime','Pre-adapted','Changed upstream so the ODBC/Arrow data-migration worker can convert them. Timezone information is lost.','ok'],
+  ['SSIS Merge Join + Sort','daily_sales_agg.dtsx','ETL','Sort steps disappear and Merge Join becomes a SQL JOIN in dbt.','ok'],
+  ['SSIS destination table missing','TastyBytes.DailySalesAgg','Gap','Not in the source DDL. It must be created as a dbt model or by hand.','bad'],
+];
+const sev = { bad:['p-bad','High'], warn:['p-warn','Medium'], ok:['p-ok','Low'] };
+function renderEwi(q='') {
+  q = q.toLowerCase();
+  const rows = EWI.filter(r => r.join(' ').toLowerCase().includes(q));
+  document.getElementById('ewiT').innerHTML = '<tr><th>Construct</th><th>Where</th><th>Code</th><th>What happens in Snowflake</th><th>Attention</th></tr>' +
+    rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td><td><span class="pill ${sev[r[4]][0]}">${sev[r[4]][1]}</span></td></tr>`).join('');
+}
+document.getElementById('ewiQ').oninput = e => renderEwi(e.target.value); renderEwi();
+
+// ------------------------------------------------------------------ JOURNEY
+const P = [
+  ['Clinic: prerequisites','Before the live day: all prerequisites green (Docker or Podman 6+, ODBC Driver 18, AIM + scai, Snowflake connection). macOS: bash 00_prereqs.sh --fix · Windows: WINDOWS_SETUP.md step 0.'],
+  ['Clinic: source + project','bash 01_source.sh (SQL Server + TastyBytes, snapshot isolation), then bash 03_aim_project.sh --stage ssis,convert,profile: project, source, SSIS, extract and convert, with zero AI cost.'],
+  ['Clinic: warm-up','bash 05_warmup.sh: the orchestrator\'s one-time framework setup in SNOWCONVERT_AI, so data migration starts in ~1 min on the day.'],
+  ['Live: assessment','Open AIM; it starts at Run assessment. Full assessment, review report and waves (~35 min, ~4 credits).'],
+  ['Live: migration setup','ETL flow, sandbox profile, testing path, data strategy: follow the Answer Sheet (~25 min).'],
+  ['Live: deploy + data','Deploy wave 1 (approve the Country VARCHAR(9) fix), copy 185 rows, validate against SQL Server (~35 min).'],
+  ['Live: tests','View TOP PERCENT rewrite, function 14/14, procedure 21/21 (~20 min).'],
+  ['Live: SSIS → dbt','Stabilize the package, give the DailySalesAgg DDL path, accept without a live run, close wave 1 (~25 min, the most AI credits).'],
+];
+const ph = document.getElementById('phases');
+P.forEach(([t,d],i) => { const s = document.createElement('div'); s.className='step'; s.innerHTML = `<div class="n">PHASE ${i+1}</div><div class="t">${t}</div>`;
+  s.onclick = () => { ph.querySelectorAll('.step').forEach(x=>x.classList.toggle('active',x===s)); document.getElementById('phaseInfo').innerHTML = `<h3>Phase ${i+1} · ${t}</h3><p>${d}</p>`; };
+  ph.appendChild(s); if (!i) setTimeout(()=>s.click()); });
+const C = [
+  ['local.env created (FULL_NAME, SF_CONN)',0],['Gate 1: 00_prereqs.sh shows 0 failed',0],['Gate 2: 01_source.sh shows source ready · 11 / 1 / 2',0],
+  ['Gate 3: 03_aim_project.sh --stage ssis,convert,profile: test Success',0],['Gate 4: 05_warmup.sh done',0],
+  ['04_usage.sh start before opening AIM',0],['Wave 1 closed in AIM (185 rows validated)',0],['04_usage.sh stop + report next day',0],
+];
+const KEY = 'aimhol-checks-v4', saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+const ck = document.getElementById('checks');
+C.forEach(([t,d],i) => { const l = document.createElement('label'); l.className='check';
+  const on = saved ? saved[i] : !!d;
+  l.innerHTML = `<input type="checkbox" ${on?'checked':''}><span>${t}</span>`; ck.appendChild(l); });
+function prog() { const b = [...ck.querySelectorAll('input')].map(x=>x.checked); localStorage.setItem(KEY, JSON.stringify(b));
+  const n = b.filter(Boolean).length; document.getElementById('pbar').style.width = (100*n/b.length)+'%';
+  document.getElementById('ptxt').textContent = `${n} of ${b.length} complete`; }
+ck.onchange = prog; prog();
+
+// ------------------------------------------------------------------ SCRIPTS
+const SC = [
+  { f:'00_prereqs.sh', t:'Prerequisites walkthrough', opt:'--section LIST · --fix · --list',
+    why:'Most lab failures happen on the laptop: Rosetta, the container runtime, a quarantined binary. The script prints what is needed first, then checks each item and prints the fix for anything that fails. <code>--fix</code> only applies safe fixes: linking scai onto the PATH and clearing the quarantine flag.',
+    st:[['(all)','bash 00_prereqs.sh','Full walkthrough: every prerequisite, with the fix for each'],['--list','bash 00_prereqs.sh --list','Print requirements only (good for the intro slide)'],['laptop','bash 00_prereqs.sh --section laptop','CPU, macOS 13+, Rosetta (Apple Silicon), disk'],['runtime','bash 00_prereqs.sh --section runtime','Docker OR Podman 6+ (either one), memory, port 1433'],['tools','bash 00_prereqs.sh --section tools --fix','git, Python, Snowflake CLI, AIM app, scai (auto-linked)'],['source','bash 00_prereqs.sh --section source','SMELT binary, quarantine, SSIS file, DB loaded'],['snowflake','bash 00_prereqs.sh --section snowflake','Your SF_CONN login, cross-region, claude-opus-5']] },
+  { f:'01_source.sh', t:'Source database (SMELT)', opt:'--stage LIST · --name "First Last" · --dry-run',
+    why:'AIM needs a live SQL Server to extract code and data from. SMELT gives every participant an isolated, resettable container. The script picks Docker or Podman automatically and accepts the SQL Server Developer EULA (dev/test only).',
+    st:[['(all)','bash 01_source.sh','preflight → setup → aimprep → verify (~5-10 min first run)'],['preflight','bash 01_source.sh --stage preflight','Rosetta, runtime, port, clear quarantine'],['setup','bash 01_source.sh --stage setup','Pull image, start container, load TastyBytesDB_<SUFFIX>, enable CLR'],['aimprep','bash 01_source.sh --stage aimprep','As sa: enable snapshot isolation (AIM tests need it; demo_user cannot)'],['verify','bash 01_source.sh --stage verify','Expect 11 tables / 1 view / 2 routines'],['rebuild','bash 01_source.sh --stage rebuild','Reset the data after experiments'],['teardown','bash 01_source.sh --stage teardown','Remove container and volume (asks to confirm; add --yes for unattended runs)']] },
+  { f:'02_validate_snowflake.sql', t:'Snowflake target deep-check', opt:'read-only SQL',
+    why:'A detailed, read-only check of the target: account and region, cross-region inference, the Cortex COMPLETE signatures, a claude-opus-5 call, the warehouse, the SNOWCONVERT_AI database and compute pools. Use it when the quick check in 00 fails.',
+    st:[['(all)','snow sql -c <your-connection> -f 02_validate_snowflake.sql','Runs all checks']] },
+  { f:'03_aim_project.sh', t:'AIM project bootstrap (scai)', opt:'--stage LIST · --dry-run',
+    why:'Does the same as AIM\'s "new project" and "add source" screens in a few seconds, the same way every time. The password is read from an environment variable and never appears on the command line. Afterwards, open the folder in the AIM app.',
+    st:[['(all)','bash 03_aim_project.sh','project → source → defaults → profile → test → info'],['--dry-run','bash 03_aim_project.sh --dry-run','Show the scai commands without running them'],['project','bash 03_aim_project.sh --stage project','scai init TastyBytes_<SUFFIX>_SQLServer_Migration (SqlServer, your SF_CONN)'],['source','bash 03_aim_project.sh --stage source','scai connection add-sql-server smelt-tastybytes-<suffix>'],['defaults','bash 03_aim_project.sh --stage defaults','Pin warehouse / role + default source'],['profile','bash 03_aim_project.sh --stage profile','Create + select profile hol-<suffix> (AIM "Profile Name"); re-run after convert to attach database bindings'],['test','bash 03_aim_project.sh --stage test','Log in to SQL Server through the AIM driver'],['info','bash 03_aim_project.sh --stage info','project info + doctor'],['extract','bash 03_aim_project.sh --stage extract','Migration step 1: pull the source DDL (opt-in)'],['ssis','bash 03_aim_project.sh --stage ssis','Copy daily_sales_agg.dtsx into the project repo (etl/ssis/) and commit it'],['convert','bash 03_aim_project.sh --stage convert','SnowConvert DB code + SSIS (-e etl/ssis; needed on every convert run), then re-run --stage profile'],['clean','bash 03_aim_project.sh --stage clean','Delete the local project folder (asks to confirm; add --yes for unattended runs)']] },
+  { f:'05_warmup.sh', t:'Warm-up (day before)', opt:'--stage odbc,source,doctor,orchestrator · --fix · --ready-timeout N · --dry-run',
+    why:'The first time AIM\'s data-migration orchestrator starts on a Snowflake account, it installs its tracking framework (92 updates) in SNOWCONVERT_AI. AIM only waits 120 s, so mid-workshop it fails, leaves a stale lock and costs ~40 min. This does that one-time work the day before, with a 20-min limit, and fixes the laptop issues AIM would otherwise stop to ask about (ODBC driver, OpenSSL 3 link, snapshot isolation). On a warmed account the orchestrator is ready in ~1 min.',
+    st:[['(all)','bash 05_warmup.sh','odbc → source → doctor → orchestrator (~15-25 min first time, ~1 min after)'],['odbc','bash 05_warmup.sh --stage odbc --fix','ODBC Driver 18 present; repoint Homebrew openssl to OpenSSL 3 (asks first)'],['source','bash 05_warmup.sh --stage source','Snapshot isolation ON (same as 01 --stage aimprep)'],['doctor','bash 05_warmup.sh --stage doctor','scai data doctor: source + Snowflake + grants + worker config (~40 s)'],['orchestrator','bash 05_warmup.sh --stage orchestrator','First orchestrator start with --ready-timeout 1200, then stop']] },
+  { f:'04_usage.sh', t:'Stopwatch + credits', opt:'start · mark <phase> · status · report · stop',
+    why:'Answers "how long did it take, and what did it cost?" for each participant. It timestamps the lab and each phase, then reads Snowflake\'s own ACCOUNT_USAGE views: Cortex AI credits by service and model (including AIM\'s Cortex calls), warehouse credits attributed to your queries, and SPCS pools. Those views lag up to 2–3 hours, so run <code>report</code> again later for final numbers.',
+    st:[['start','bash 04_usage.sh start','Right before opening AIM'],['mark','bash 04_usage.sh mark convert','At the start of each phase: extract, convert, deploy, data-migration, validation, ssis-dbt'],['pause','bash 04_usage.sh pause','Exclude a break; add --at "YYYY-MM-DD HH:MM" for one you forgot'],['resume','bash 04_usage.sh resume','End the break'],['status','bash 04_usage.sh status','Active lab time per phase, plus wall clock and breaks'],['report','bash 04_usage.sh report','Credits since start, saved to logs/usage_report_*.md'],['stop','bash 04_usage.sh stop','Freeze the end time and write the final report']] },
+];
+const scF = document.getElementById('scFlow');
+SC.forEach((s,i) => { const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `<div class="n">STEP ${i}</div><div class="t">${s.t}</div><div class="kpi-l"><code>${s.f}</code></div>`;
+  d.onclick = () => { scF.querySelectorAll('.step').forEach(x=>x.classList.toggle('active',x===d));
+    document.getElementById('scInfo').innerHTML = `<h3>${s.f}</h3><p class="kpi-l">Options: <code>${s.opt}</code></p><p>${s.why}</p><pre>${s.st[0][1]}</pre>`;
+    document.getElementById('scStages').innerHTML = '<tr><th>Stage</th><th>Command</th><th>What it does</th></tr>' + s.st.map(r => `<tr style="cursor:pointer" onclick="navigator.clipboard&&navigator.clipboard.writeText('${r[1].replace(/'/g,"\\'")}');document.getElementById('copied').textContent='Copied: ${r[1].replace(/'/g,"\\'")}'"><td><span class="pill p-sf">${r[0]}</span></td><td><code>${r[1]}</code></td><td>${r[2]}</td></tr>`).join(''); };
+  scF.appendChild(d); if (!i) setTimeout(()=>d.click()); });
+
+// ------------------------------------------------------------------ ANIMATED PIPELINE
+const PN = [
+  { k:'env', t:'local.env', s:'you fill it once', cmd:'cp local.env.example local.env   # set FULL_NAME + SF_CONN',
+    out:['FULL_NAME="Jane Smith"   -> suffix JSMI','SF_CONN="my-snowflake-conn"','✓ only personal file, never shared'] },
+  { k:'s0', t:'00_prereqs.sh', s:'check what is needed', cmd:'bash 00_prereqs.sh',
+    out:['▶ [config]    ✓ local.env found · ✓ Participant: Jane Smith -> TastyBytesDB_JSMI','▶ [laptop]    ✓ macOS 13+ · ✓ Rosetta','▶ [runtime]   ✓ Runtime selected: docker (or podman 6+)','▶ [tools]     ✓ AIM app · ✓ scai CLI','▶ [snowflake] ✓ Connected · ✓ cross-region · ✓ claude-opus-5','Result: N passed, 0 failed'] },
+  { k:'s1', t:'01_source.sh', s:'SQL Server + TastyBytes', cmd:'bash 01_source.sh',
+    out:['▶ preflight  Rosetta, runtime, port 1433, quarantine','▶ setup      pull SQL Server 2022 · start container · load TastyBytes · enable CLR','▶ verify     tables: 11 · views: 1 · routines: 2','✓ source ready: localhost,1433 / TastyBytesDB_JSMI / demo_user'] },
+  { k:'s2', t:'02_validate_snowflake.sql', s:'target deep-check', cmd:'snow sql -c my-snowflake-conn -f 02_validate_snowflake.sql',
+    out:['CURRENT_ACCOUNT / REGION / ROLE / WAREHOUSE','CORTEX_ENABLED_CROSS_REGION = ANY_REGION','opus5_check = OK','SNOWCONVERT_AI · compute pools (optional)'] },
+  { k:'s3', t:'03_aim_project.sh', s:'project + source wired', cmd:'bash 03_aim_project.sh',
+    out:['▶ project   scai init TastyBytes_JSMI_SQLServer_Migration','▶ source    scai connection add-sql-server smelt-tastybytes-jsmi','▶ defaults  warehouse · role · default source','▶ test      Status: Success','▶ info      project doctor: 0 problem(s)'] },
+  { k:'aim', t:'Launch AIM app', s:'migration happens here', cmd:'open -a "Snowflake AIM for Data Warehouses"   # Windows: start it from the Start menu',
+    out:['Sign in with the same Snowflake connection','Open folder tastybytes-sqlserver-to-snowflake/','Extract & assess → convert → deploy → migrate & validate → SSIS → dbt','✓ see tab 8 · Launch AIM'] },
+];
+const pipe = document.getElementById('pipe'), PW = 160, PH = 58, PY = 56;
+const pX = i => 14 + i * 182;
+const pEl = (n,a,p) => { const e = document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); (p||pipe).appendChild(e); return e; };
+const pathD = `M${pX(0)+PW},${PY+PH/2} L${pX(PN.length-1)},${PY+PH/2}`;
+pEl('path',{ d:pathD, class:'pipe-link' });
+const flow = pEl('path',{ d:pathD, class:'pipe-flow' });
+const dot = pEl('circle',{ r:7, fill:'#29b5e8', opacity:0 });
+const lbl0 = pEl('text',{ x:pX(0), y:26, fill:'#f5a524', 'font-size':11 }); lbl0.textContent = 'YOU · one time';
+const lbl1 = pEl('text',{ x:pX(1), y:26, fill:'#9db3c8', 'font-size':11 }); lbl1.textContent = 'SCRIPTS · run in order from the lab folder';
+const lbl2 = pEl('text',{ x:pX(5), y:26, fill:'#3ccf91', 'font-size':11 }); lbl2.textContent = 'AIM APP · guided';
+pEl('line',{ x1:pX(1)-8, y1:34, x2:pX(4)+PW+8, y2:34, stroke:'#24476b' });
+const pNodes = PN.map((n,i) => {
+  const g = pEl('g',{ class:'pipe-node', transform:`translate(${pX(i)},${PY})` });
+  pEl('rect',{ width:PW, height:PH, rx:10, style: i===0 ? 'stroke:#f5a524' : i===5 ? 'stroke:#3ccf91' : '' }, g);
+  const a = pEl('text',{ x:12, y:24 }, g); a.textContent = n.t;
+  const b = pEl('text',{ x:12, y:43, class:'s' }, g); b.textContent = n.s;
+  const st = pEl('text',{ x:PW-22, y:24, fill:'#3ccf91', 'font-size':14 }, g); st.textContent = '';
+  g.onclick = () => showStep(i, false);
+  return { g, st };
+});
+const term = document.getElementById('term');
+let timer = null;
+function showStep(i, animate) {
+  pNodes.forEach((n,j) => { n.g.classList.toggle('on', j===i); n.g.classList.toggle('done', animate && j<i); n.st.textContent = animate && j<i ? '✓' : ''; });
+  dot.setAttribute('opacity', 1); dot.setAttribute('cx', pX(i) + PW/2); dot.setAttribute('cy', PY + PH + 18);
+  const n = PN[i];
+  term.innerHTML = `<div class="ln cmd">$ ${n.cmd.replace(/</g,'&lt;')}</div>` +
+    n.out.map((l,k) => `<div class="ln ${l.startsWith('✓')||l.includes('Success')||l.includes('0 failed')?'ok':''}" style="animation-delay:${.15+k*.18}s">${l.replace(/</g,'&lt;')}</div>`).join('');
+}
+document.getElementById('playBtn').onclick = () => {
+  clearInterval(timer); let i = 0; showStep(0, true);
+  timer = setInterval(() => { i++; if (i >= PN.length) { clearInterval(timer); pNodes.forEach(n=>{n.g.classList.add('done');n.st.textContent='✓';}); return; } showStep(i, true); }, 2600);
+};
+document.getElementById('resetBtn').onclick = () => { clearInterval(timer); pNodes.forEach(n=>{n.g.classList.remove('on','done');n.st.textContent='';}); dot.setAttribute('opacity',0);
+  term.innerHTML = '<span class="dim">Press ▶ Play, or click any step above.</span>'; };
+
+// ------------------------------------------------------------------ local.env BUILDER
+const $ = id => document.getElementById(id);
+function buildEnv() {
+  const name = $('inName').value.trim() || 'Jane Smith', conn = $('inConn').value.trim() || 'my-snowflake-conn';
+  const wh = $('inWh').value.trim(), role = $('inRole').value.trim();
+  const p = name.split(/\s+/), suf = ((p[0]||'')[0] + (p[1]||'').slice(0,3)).toUpperCase() || 'XXXX';
+  const ok = p.length >= 2 && p[1].length > 0;
+  const lines = [`FULL_NAME="${name}"`, `SF_CONN="${conn}"`]; if (wh) lines.push(`SF_WH="${wh}"`); if (role) lines.push(`SF_ROLE="${role}"`);
+  $('envOut').textContent = '# local.env (personal, do not share)\n' + lines.join('\n');
+  $('derived').innerHTML = (ok ? '' : '<tr><td colspan="2" style="color:var(--bad)">Enter a first and last name</td></tr>') + [
+    ['Suffix', suf], ['Source database', `TastyBytesDB_${suf}`], ['AIM project', `TastyBytes_${suf}_SQLServer_Migration`],
+    ['scai source connection', `smelt-tastybytes-${suf.toLowerCase()}`], ['Project folder', 'tastybytes-sqlserver-to-snowflake/'] ]
+    .map(([k,v]) => `<tr><th>${k}</th><td><code>${v}</code></td></tr>`).join('');
+  return lines;
+}
+['inName','inConn','inWh','inRole'].forEach(id => $(id).oninput = buildEnv); buildEnv();
+const copy = (txt, msg) => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => $('envMsg').textContent = msg, () => $('envMsg').textContent = 'Copy blocked by the browser: select the text and copy it manually.'); };
+$('copyEnv').onclick = () => copy($('envOut').textContent + '\n', 'Copied. Paste it into <lab-folder>/local.env');
+$('copyCmd').onclick = () => copy(`cat > local.env <<'EOF'\n${buildEnv().join('\n')}\nEOF`, 'Copied. Paste it into Terminal from the lab folder');
+
+// ------------------------------------------------------------------ AIM SETTINGS & PROFILES
+const LAY = [
+  { t:'Snowflake connections', f:'~/.snowflake/connections.toml', who:'You, per laptop', c:'#29b5e8',
+    d:'Account, user, auth, role and warehouse for each Snowflake connection. <code>default_connection_name</code> is what AIM and <code>snow</code> use when nothing else is specified. Set it with <code>snow connection set-default &lt;name&gt;</code>.',
+    ex:'default_connection_name = "my-snowflake-conn"\n\n[my-snowflake-conn]\naccount = "<org>-<account>"\nuser = "<user>"\nauthenticator = "SNOWFLAKE_JWT"\nrole = "ACCOUNTADMIN"\nwarehouse = "COMPUTE_WH"' },
+  { t:'Source connections', f:'~/.snowflake/scai/connections/sqlserver.toml', who:'You, per laptop (all projects)', c:'#a78bfa',
+    d:'SQL Server logins added with <code>scai connection add-sql-server</code>. The password is stored in this file (mode 600), so never share it.',
+    ex:'default_connection_name = "smelt-tastybytes-jsmi"\n\n[connections.smelt-tastybytes-jsmi]\nserver_url = "localhost"\nport = "1433"\ndatabase = "TastyBytesDB_JSMI"\nuser = "demo_user"\nauth_method = "standard"\npassword = "***"' },
+  { t:'Project (shared)', f:'<project>/.scai/config/project.yml + plugin.yml', who:'Everyone on the project (committed)', c:'#3ccf91',
+    d:'Project identity: name, source language, migration type and cloud project ID. <code>plugin.yml</code> holds AIM\'s workflow settings: which guided tasks are enabled (choose extraction strategy, convert, deploy, migrateData, validateData, the SSIS/dbt steps), the git settings and the dashboard port.',
+    ex:'project_name: TastyBytes_JSMI_SQLServer_Migration\nsource_language: SqlServer\nproject_type: full_migration\ncloud_project_id: MIGRATION_PROJECT_<uuid>\n\n# plugin.yml\ngit_enabled: true\ngit_main_branch: main\ndashboard_port: 7879\nentry_mode: fresh' },
+  { t:'Personal project settings', f:'<project>/.scai/config/project.local.yml + profiles.local.yaml', who:'You only (gitignored)', c:'#f5a524',
+    d:'Your defaults for this project (<code>scai project defaults set</code>) and your <b>profiles</b> (<code>scai profile create</code>). This is what the AIM header menu shows: Profile Name, Source and Target Connection, Database Bindings.',
+    ex:'# project.local.yml\nsnowflake_connection: my-snowflake-conn\nsource_connection: smelt-tastybytes-jsmi\nsnowflake_warehouse: COMPUTE_WH\nsnowflake_role: ACCOUNTADMIN\n\n# profiles.local.yaml\ndefault: hol-jsmi\nprofiles:\n  hol-jsmi:\n    snowflake_connection: my-snowflake-conn\n    source_connection: smelt-tastybytes-jsmi\n    database_bindings: .scai/bindings/database-bindings.yaml   # after convert' },
+];
+const ly = document.getElementById('layers');
+LAY.forEach((l,i) => { const c = document.createElement('div'); c.className = 'card click'; c.style.borderTop = `3px solid ${l.c}`; c.style.animation = `slideIn .4s ease ${i*.1}s both`;
+  c.innerHTML = `<div class="kpi-l">LAYER ${i+1}</div><h3 style="color:${l.c}">${l.t}</h3><code style="font-size:11px">${l.f}</code><p class="kpi-l">${l.who}</p>`;
+  c.onclick = () => { ly.querySelectorAll('.card').forEach(x => x.style.background = x===c ? 'var(--panel2)' : '');
+    document.getElementById('layerInfo').innerHTML = `<div class="grid g2"><div><h3 style="color:${l.c}">${l.t}</h3><p><code>${l.f}</code></p><p>${l.d}</p><p class="kpi-l">Owner: ${l.who}</p></div><pre>${l.ex.replace(/</g,'&lt;')}</pre></div>`; };
+  ly.appendChild(c); if (!i) setTimeout(() => c.click()); });
+
+// animated profile diagram
+(() => { const s = document.getElementById('profSvg'), e = (n,a,p) => { const x = document.createElementNS(NS,n); for (const k in a) x.setAttribute(k,a[k]); (p||s).appendChild(x); return x; };
+  const box = (x,y,w,h,t,sub,col) => { const g = e('g',{transform:`translate(${x},${y})`}); e('rect',{width:w,height:h,rx:10,fill:'#112233',stroke:col,'stroke-width':1.8},g);
+    const a = e('text',{x:12,y:22,fill:col,'font-size':12,'font-weight':600},g); a.textContent = t; const b = e('text',{x:12,y:40,fill:'#9db3c8','font-size':10.5},g); b.textContent = sub; return g; };
+  box(10,20,190,52,'Source connection','smelt-tastybytes-<suffix>','#a78bfa');
+  box(10,124,190,52,'Snowflake connection','your SF_CONN','#29b5e8');
+  box(10,228,190,52,'Database bindings','after convert (optional)','#f5a524');
+  box(300,110,170,80,'PROFILE  hol-<suffix>','default for this project','#3ccf91');
+  const a2 = e('text',{x:308,y:170,fill:'#9db3c8','font-size':10.5}); a2.textContent = 'profiles.local.yaml (personal)';
+  box(300,240,250,46,'AIM header menu','Profile · Source · Target · Bindings','#e6eef6');
+  [[200,46],[200,150],[200,254]].forEach(([x,y],i) => { const d = `M${x},${y} C250,${y} 250,150 300,150`;
+    e('path',{d,fill:'none',stroke:'#24476b','stroke-width':3});
+    e('path',{d,fill:'none',stroke:i===2?'#f5a524':'#29b5e8','stroke-width':3,'stroke-dasharray':i===2?'4 8':'8 10',style:'animation:dash 1s linear infinite'});
+    const c = e('circle',{r:5,fill:i===2?'#f5a524':'#29b5e8'}); const m = e('animateMotion',{dur:`${2+i*.4}s`,repeatCount:'indefinite',path:d},c); });
+  const d2 = 'M385,190 L385,240'; e('path',{d:d2,stroke:'#3ccf91','stroke-width':3,fill:'none','stroke-dasharray':'6 6',style:'animation:dash 1s linear infinite'});
+})();
+
+// bindings token demo
+const BD = {
+  'This lab (1 database)': { src:"USE TastyBytesDB_JSMI;\nSELECT *\nFROM TastyBytesDB_JSMI.TastyBytes.Menu;",
+    tok:"SELECT *\nFROM ${TASTYBYTESDB_JSMI}.TastyBytes.Menu;\n\n# database-bindings.yaml\nTASTYBYTESDB_JSMI: TASTYBYTESDB_JSMI",
+    out:"SELECT *\nFROM TASTYBYTESDB_JSMI.TASTYBYTES.MENU;\n\n-- the token resolves to the bound\n-- Snowflake database" },
+  'Dev vs test profile': { src:"SELECT *\nFROM TastyBytesDB_JSMI.TastyBytes.Menu;",
+    tok:"SELECT *\nFROM ${TASTYBYTESDB_JSMI}.TastyBytes.Menu;\n\n# dev-bindings.yaml\nTASTYBYTESDB_JSMI: TB_DEV\n# test-bindings.yaml\nTASTYBYTESDB_JSMI: TB_TEST",
+    out:"-- profile dev\nFROM TB_DEV.TASTYBYTES.MENU;\n\n-- profile test\nFROM TB_TEST.TASTYBYTES.MENU;\n\n-- same converted code, two targets" },
+  'Several source DBs': { src:"SELECT *\nFROM Sales.dbo.Orders o\nJOIN Ref.dbo.Country c\n  ON ...",
+    tok:"FROM ${SALES}.dbo.Orders o\nJOIN ${REF}.dbo.Country c\n\n# database-bindings.yaml\nSALES: SALES_PROD\nREF:   REFERENCE",
+    out:"FROM SALES_PROD.DBO.ORDERS o\nJOIN REFERENCE.DBO.COUNTRY c\n\n-- each package deploys into the\n-- database its binding names" },
+};
+const bt = document.getElementById('bindTabs');
+Object.keys(BD).forEach((k,i) => { const b = document.createElement('button'); b.textContent = k; bt.appendChild(b);
+  b.onclick = () => { bt.querySelectorAll('button').forEach(x => x.classList.toggle('active', x===b)); const v = BD[k];
+    ['bSrc','bTok','bOut'].forEach((id,j) => { const el = document.getElementById(id); el.style.opacity = 0; el.textContent = [v.src,v.tok,v.out][j];
+      el.style.transition = 'opacity .4s'; setTimeout(() => el.style.opacity = 1, 150 + j*450); }); };
+  if (!i) setTimeout(() => b.click()); });
+
+// animated timeline: when profile + bindings happen
+(() => { const s = document.getElementById('tlSvg'), e = (n,a,p) => { const x = document.createElementNS(NS,n); for (const k in a) x.setAttribute(k,a[k]); (p||s).appendChild(x); return x; };
+  const st = [['scai init','03 · project','#3ccf91'],['profile created','03 · profile','#3ccf91'],['extract','AIM / --stage extract','#29b5e8'],
+              ['convert','writes database-bindings.yaml','#f5a524'],['re-run profile','03 --stage profile','#f5a524'],['deploy','uses the bindings','#29b5e8'],['migrate + validate','AIM','#29b5e8']];
+  const X = i => 60 + i*163, Y = 80;
+  e('line',{x1:40,y1:Y,x2:1060,y2:Y,stroke:'#24476b','stroke-width':4});
+  const prog = e('line',{x1:40,y1:Y,x2:40,y2:Y,stroke:'#29b5e8','stroke-width':4});
+  const run = e('animate',{attributeName:'x2',from:40,to:1060,dur:'7s',repeatCount:'indefinite'},prog);
+  st.forEach(([t,sub,c],i) => { const g = e('g',{});
+    const dot = e('circle',{cx:X(i),cy:Y,r:11,fill:'#0b1622',stroke:c,'stroke-width':3},g);
+    e('animate',{attributeName:'fill',values:`#0b1622;${c};${c};#0b1622`,keyTimes:`0;${(i/7).toFixed(3)};0.98;1`,dur:'7s',repeatCount:'indefinite'},dot);
+    const a = e('text',{x:X(i),y:Y-24,fill:'#e6eef6','font-size':12,'text-anchor':'middle','font-weight':600},g); a.textContent = t;
+    const b = e('text',{x:X(i),y:Y+34,fill:'#9db3c8','font-size':10.5,'text-anchor':'middle'},g); b.textContent = sub; });
+  const br = e('path',{d:`M${X(3)},${Y+50} L${X(3)},${Y+70} L${X(4)},${Y+70} L${X(4)},${Y+50}`,fill:'none',stroke:'#f5a524','stroke-width':2,'stroke-dasharray':'4 4'});
+  const bl = e('text',{x:(X(3)+X(4))/2,y:Y+90,fill:'#f5a524','font-size':11,'text-anchor':'middle'}); bl.textContent = 'bindings only exist from here → attach them before deploy';
+  const pl = e('text',{x:(X(0)+X(1))/2,y:Y+90,fill:'#3ccf91','font-size':11,'text-anchor':'middle'}); pl.textContent = 'profile: same run as project creation';
+})();
+
+// settings reference
+const SET = [
+  ['default_connection_name','connections.toml','Snowflake connection used when none is given (AIM sign-in, snow, scai)','snow connection set-default <name>'],
+  ['snowflake_connection','project.local.yml','Project default target connection','scai project defaults set -c'],
+  ['source_connection','project.local.yml','Project default SQL Server connection','scai project defaults set -s'],
+  ['snowflake_warehouse / snowflake_role','project.local.yml','Warehouse and role for converts, deploys and validations','scai project defaults set --warehouse --role'],
+  ['profiles.<name>','profiles.local.yaml','Personal bundle: source + target + bindings (AIM \"Profile Name\")','scai profile create / set-default / list'],
+  ['database_bindings','profiles.local.yaml','Token → Snowflake database map, applied at deploy','scai profile create --database-bindings (after convert)'],
+  ['project_type / source_language','project.yml','Full migration from SqlServer: extract → convert → deploy','scai init -l SqlServer'],
+  ['cloud_project_id','project.yml','Project ID in Snowflake (status shown in AIM)','set by scai init'],
+  ['git_enabled / git_main_branch','plugin.yml','AIM versions the project with git (header shows the branch: main)','AIM settings'],
+  ['tasks.*.enabled','plugin.yml','Guided workflow steps AIM offers (extraction strategy, convert, deploy, migrateData, validateData, ETL/dbt)','AIM settings'],
+  ['dashboard_port','plugin.yml','Local port of AIM\'s project dashboard (7879)','AIM settings'],
+  ['autoUpdate / channel','~/.snowflake/scai/settings.json','scai self-update and release channel (preview)','scai settings list / set'],
+];
+function renderSet(q='') { q = q.toLowerCase();
+  document.getElementById('setT').innerHTML = '<tr><th>Setting</th><th>File</th><th>What it controls</th><th>How to change</th></tr>' +
+    SET.filter(r => r.join(' ').toLowerCase().includes(q)).map(r => `<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td><code>${r[3].replace(/</g,'&lt;')}</code></td></tr>`).join(''); }
+document.getElementById('setQ').oninput = ev => renderSet(ev.target.value); renderSet();
+
+// ------------------------------------------------------------------ WORKSHOP PLAN
+const PL = [
+  { t:'1 · Unzip the kit', w:'Before the prep call', d:'Unzip the lab kit and create your personal settings file.',
+    a:['Unzip the SMELT build for your OS <b>next to</b> the kit folder','<code>cp local.env.example local.env</code>','Set <code>FULL_NAME="First Last"</code> and <code>SF_CONN="&lt;your connection&gt;"</code>','Never share your <code>local.env</code>'] },
+  { t:'2 · Prep call', w:'~45 min', d:'Run the setup together with the facilitator. On macOS: the scripts below (each ends with a clear ✓ or tells you the fix). On Windows: the same steps from <code>WINDOWS_SETUP.md</code>.',
+    a:['<code>bash 00_prereqs.sh --fix</code>','<code>bash 01_source.sh</code>','<code>bash 03_aim_project.sh --stage ssis,convert,profile</code>','<code>bash 05_warmup.sh</code> (can finish after the call)'] },
+  { t:'3 · Check your gates', w:'After the call', d:'All four gates below must be green. Send your facilitator a screenshot of <code>00_prereqs.sh</code> showing "0 failed".',
+    a:['Re-run <code>bash 00_prereqs.sh</code> to confirm','Not green? Ask for a short 1:1'] },
+  { t:'4 · Live session', w:'Workshop day', d:'Migrate with AIM. Keep Docker running and the Answer Sheet open.',
+    a:['<code>bash 04_usage.sh start</code>','Open AIM and open the project folder (see Launch AIM)','Follow the Answer Sheet','<code>bash 04_usage.sh stop</code> at the end'] },
+  { t:'5 · Afterwards', w:'Next day', d:'See your final time and cost, share feedback, clean up.',
+    a:['<code>bash 04_usage.sh report</code> (usage data lags a few hours)','Add issues to <code>KNOWN_ISSUES.md</code>','<code>bash 01_source.sh --stage teardown --yes</code>'] },
+];
+const pf = document.getElementById('planFlow');
+PL.forEach((x,i) => { const d = document.createElement('div'); d.className='step'; d.innerHTML = `<div class="n">${x.w}</div><div class="t">${x.t}</div>`;
+  d.onclick = () => { pf.querySelectorAll('.step').forEach(e=>e.classList.toggle('active',e===d));
+    document.getElementById('planInfo').innerHTML = `<h3>${x.t}</h3><p>${x.d}</p><ul>${x.a.map(a=>`<li>${a}</li>`).join('')}</ul>`; };
+  pf.appendChild(d); if (!i) setTimeout(()=>d.click()); });
+document.getElementById('clinicT').innerHTML = '<tr><th>Min</th><th>Step</th><th>Command / outcome</th></tr>' + [
+  ['0–5','Welcome','What the live session looks like'],
+  ['5–15','Prerequisites','<code>bash 00_prereqs.sh --fix</code>: fix every ✗ together (Docker/Podman, Rosetta, ODBC, scai)'],
+  ['15–25','Source database','<code>bash 01_source.sh</code>: SQL Server + TastyBytes, snapshot isolation, 11 / 1 / 2 verified'],
+  ['25–30','AIM project','<code>bash 03_aim_project.sh --stage ssis,convert,profile</code>: project, source, SSIS, convert'],
+  ['30–40','Warm-up','<code>bash 05_warmup.sh</code>: ODBC/OpenSSL, doctor, orchestrator first start (may run past the call)'],
+  ['40–45','Gate check','All four gates green; open the Answer Sheet'] ]
+  .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+document.getElementById('gates').innerHTML = [
+  ['1','Prerequisites','macOS: <code>00_prereqs.sh</code> → 0 failed · Windows: quick check passes'],
+  ['2','Source','11 tables / 1 view / 2 routines · snapshot isolation ON'],
+  ['3','AIM project','connection test Success · project doctor 0 problems'],
+  ['4','Warm-up','orchestrator started and stopped cleanly'] ]
+  .map(g=>`<div class="card" style="border-top:3px solid var(--ok)"><div class="kpi" style="font-size:22px">Gate ${g[0]}</div><b>${g[1]}</b><p class="kpi-l">${g[2]}</p></div>`).join('');
+document.getElementById('triageT').innerHTML = '<tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>' + [
+  ['Docker not running / Podman 5.x','No usable container runtime','Start Docker Desktop, or install Podman 6+ (rosetta = true)'],
+  ['macOS · Rosetta missing (Apple Silicon)','amd64 SQL Server image cannot run','<code>softwareupdate --install-rosetta --agree-to-license</code>'],
+  ['Python 3.10+ missing','macOS ships Python 3.9; on Windows, not installed','<code>brew install python</code>'],
+  ['ODBC Driver 18 missing','Needed by AIM data migration','<code>brew tap microsoft/mssql-release && HOMEBREW_ACCEPT_EULA=Y brew install msodbcsql18</code>'],
+  ['macOS · ODBC driver won\'t load','Homebrew openssl points to OpenSSL 4','<code>bash 05_warmup.sh --stage odbc --fix</code>'],
+  ['scai not found','Ships inside the AIM app, not on PATH','macOS: <code>bash 00_prereqs.sh --section tools --fix</code> · Windows: add the folder with <code>scai.exe</code> to PATH'],
+  ['Cannot connect with SF_CONN','Wrong default or missing connection','<code>snow connection list</code> / <code>snow connection add</code>; check no exported SNOWFLAKE_DEFAULT_CONNECTION_NAME'],
+  ['Port 1433 in use','Another SQL Server container','Stop it, then re-run <code>01_source.sh</code>'],
+  ['"IP … is not allowed to access Snowflake"','Account network policy blocks your IP (VPN/network changed)','Switch back, or ask the admin to allow your IP'],
+  ['Orchestrator not ready','First-time framework setup (~92 updates)','Let <code>05_warmup.sh</code> run (20-min limit); never hand-edit the lock'] ]
+  .map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+// ------------------------------------------------------------------ ANSWER SHEET
+const QA = [{"p": "Assessment setup", "n": "1", "q": "How much of the assessment do you want to run?", "a": "**Full**", "w": "Use cases, waves, AI analyses and the HTML report: the part of the lab that teaches wave planning. (*Waves only* is free but has no report.)"}, {"p": "Assessment setup", "n": "2", "q": "What else do you want? (Extended Events \u2026)", "a": "**None of these**", "w": "The SMELT container has no Extended Events captures; nothing to discover."}, {"p": "Assessment setup", "n": "3", "q": "Include a Conversion Issues report?", "a": "**Yes** (recommended)", "w": "Ranks the 2 EWIs (`TOP PERCENT`) for the lab discussion."}, {"p": "Assessment setup", "n": "4", "q": "What should this assessment be named?", "a": "Accept the default", "w": "\u2014"}, {"p": "Assessment setup", "n": "5", "q": "Query logs: do you have an object usage summary?", "a": "**Skip for this run** (recommended)", "w": "No real users or query history in SMELT."}, {"p": "Assessment setup", "n": "6", "q": "Which conversion target should the SSIS package `daily_sales_agg` use?", "a": "**dbt**", "w": "The lab's goal is SSIS \u2192 dbt Projects on Snowflake, and it matches what convert already produced."}, {"p": "Assessment setup", "n": "7", "q": "SQL Server Agent jobs: do you have the job history?", "a": "**Skip for this run** (recommended)", "w": "No SQL Agent or SSIS catalog in the container."}, {"p": "Migration setup", "n": "8", "q": "How should ETL packages proceed after conversion?", "a": "**Stabilize first** (recommended)", "w": "The package has known issues (missing table, `ORDER BY` for Merge Join, possible double counting); test-first stabilization catches them."}, {"p": "Migration setup", "n": "9", "q": "Full migration setup, or deploy & fix only?", "a": "**Full migration** (recommended)", "w": "Deploy + data + validation + SSIS \u2192 dbt. *Deploy & fix only* stops at code."}, {"p": "Migration setup", "n": "10", "q": "What should the sandbox profile be called?", "a": "**sandbox** (recommended)", "w": "Keeps the script's `hol-<suffix>` profile separate. Don't replace it."}, {"p": "Migration setup", "n": "11", "q": "Which Snowflake database should `TastyBytesDB_<SUFFIX>` migrate into?", "a": "**tastybytesdb_<suffix>** (recommended)", "w": "Same name as the bindings file."}, {"p": "Migration setup", "n": "12", "q": "Which Snowflake database should the ETL packages deploy into?", "a": "**tastybytesdb_<suffix>** (recommended)", "w": "One database for the whole lab."}, {"p": "Migration setup", "n": "13", "q": "Save this sandbox profile?", "a": "**Yes, save profile** (recommended)", "w": "Afterwards the header shows **sandbox**."}, {"p": "Migration setup", "n": "14", "q": "Testing path: does your source have representative data?", "a": "**Yes \u2014 use source data**", "w": "SMELT's 185 rows are synthetic but complete. A generated testbed adds AI cost for nothing."}, {"p": "Migration setup", "n": "15", "q": "Are you going to migrate or validate table data?", "a": "**Yes**", "w": "The lab copies and validates all tables."}, {"p": "Migration setup", "n": "16", "q": "Where should the data migration orchestrator run?", "a": "**Local (this machine)**", "w": "No SPCS needed; the worker runs on your laptop through ODBC."}, {"p": "Migration setup", "n": "17", "q": "Repoint Homebrew's openssl link from OpenSSL 4 to OpenSSL 3?", "a": "**Yes, repoint to OpenSSL 3** (recommended)", "w": "The SQL Server ODBC driver doesn't load with OpenSSL 4. *Prevented by `05_warmup.sh --stage odbc --fix`.*"}, {"p": "Migration setup", "n": "18", "q": "Stale lock: the orchestrator's tracking-table lock is held by a stopped process", "a": "**Wait for it to expire** (recommended)", "w": "Never hand-edit the tracking DB. *Prevented by `05_warmup.sh` (K-11).*"}, {"p": "Migration setup \u00b7 Data strategy", "n": "19", "q": "SQL Server extraction mechanism?", "a": "**Direct read (ODBC)** (recommended)", "w": "Needs only the ODBC driver. CETAS, cloud-direct and BCP are for large volumes."}, {"p": "Migration setup \u00b7 Data strategy", "n": "20", "q": "Target table type?", "a": "**Native (default)**", "w": "Standard Snowflake tables. Iceberg would need an external volume."}, {"p": "Migration setup \u00b7 Data strategy", "n": "21", "q": "Migration type per table?", "a": "**Full**", "w": "185 rows in seconds. *Preliminary* and *Incremental* are for big or changing tables."}, {"p": "Migration setup \u00b7 Data strategy", "n": "22", "q": "On re-run, what happens to rows already in the target?", "a": "**Replace them (full-replace)**", "w": "One copy per re-run. *Append* duplicates rows."}, {"p": "Migration setup \u00b7 Data strategy", "n": "23", "q": "Validation mode?", "a": "**Full**", "w": "Complete source-vs-Snowflake comparison; cheap at this size."}, {"p": "Wave 1: deploy, data, tests", "n": "24", "q": "How would you like to proceed with wave 1?", "a": "**Database, schemas, then tables** (recommended)", "w": "Dependency order."}, {"p": "Wave 1: deploy, data, tests", "n": "\u2014", "q": "*AIM reports: `TastyBytes.Country` failed to deploy*", "a": "Type: *\"Yes, fix Country: make DisplayName a VARCHAR(9) computed column, redeploy it, then continue.\"*", "w": "SnowConvert turned the untyped computed column into `CHAR(1)` (K-13)."}, {"p": "Wave 1: deploy, data, tests", "n": "25", "q": "Copy the rows of these 11 tables now?", "a": "**Yes, copy the data** (recommended)", "w": "\u2014"}, {"p": "Wave 1: deploy, data, tests", "n": "26", "q": "Validate the 11 copied tables now?", "a": "**Yes, validate the data** (recommended)", "w": "Expect 185 rows, all passing."}, {"p": "Wave 1: deploy, data, tests", "n": "27", "q": "Save the completed objects and continue?", "a": "**Save and continue** (recommended)", "w": "Commits to `main`."}, {"p": "Wave 1: deploy, data, tests", "n": "28", "q": "Which objects next?", "a": "**View, function, procedure** (recommended)", "w": "`TOP 1 PERCENT` is rewritten here."}, {"p": "Wave 1: deploy, data, tests", "n": "29", "q": "Procedure tests update Inventory rows in SQL Server: how to handle?", "a": "**Check isolation first** (recommended)", "w": "Tests run in a snapshot and are undone."}, {"p": "Wave 1: deploy, data, tests", "n": "30", "q": "Snapshot isolation is off: how to proceed?", "a": "**Enable it, then test** (recommended)", "w": "*Already ON if you ran `01_source.sh` (`aimprep` stage); you shouldn't see this.* If you do: `bash 01_source.sh --stage aimprep`, then tell AIM \"done\"."}, {"p": "Wave 1: deploy, data, tests", "n": "31", "q": "Test schemas database?", "a": "**TASTYBYTESDB_<SUFFIX>** (recommended)", "w": "Needs CREATE SCHEMA/TABLE/FUNCTION/PROCEDURE. ACCOUNTADMIN has them."}, {"p": "SSIS \u2192 dbt", "n": "32", "q": "What next?", "a": "**Stabilize ETL package** (recommended)", "w": "\u2014"}, {"p": "SSIS \u2192 dbt", "n": "33", "q": "`TastyBytes.DailySalesAgg` exists neither on SQL Server nor in the project", "a": "**Register its real DDL** (recommended)", "w": "The table is missing from the SMELT DDL (K-14)."}, {"p": "SSIS \u2192 dbt", "n": "34", "q": "Where is the CREATE TABLE script for `TastyBytes.DailySalesAgg`?", "a": "Paste: `<lab>/tastybytes-sqlserver-to-snowflake/etl/ssis/ddl/DailySalesAgg.sql`", "w": "Shipped by `03_aim_project.sh --stage ssis`, rebuilt from the package's destination metadata."}, {"p": "SSIS \u2192 dbt", "n": "35", "q": "Start stabilizing the package?", "a": "**Start stabilization** (recommended)", "w": "\u2014"}, {"p": "SSIS \u2192 dbt", "n": "36", "q": "Apply the column-type repair to the package's final model?", "a": "**Apply and deploy** (recommended)", "w": "\u2014"}, {"p": "SSIS \u2192 dbt", "n": "37", "q": "Shared ETL helper `BuildDbtVarsJsonUDF` won't compile", "a": "**Diagnose further** (recommended)", "w": "It's a deploy-ordering defect: the second deploy succeeds (K-15)."}, {"p": "SSIS \u2192 dbt", "n": "38", "q": "Continue to checking the package's output against SQL Server?", "a": "**Validate the package** (recommended)", "w": "\u2014"}, {"p": "SSIS \u2192 dbt", "n": "39", "q": "Live package comparison can't run on this server", "a": "**Accept the data-flow check**", "w": "No SSIS runtime in the container. The data flow matches SQL Server (22 rows)."}, {"p": "SSIS \u2192 dbt", "n": "\u2014", "q": "Card `daily_sales_agg`", "a": "**Accept without a live run**", "w": "Recorded as *accepted*, not *verified*, which is the honest status."}, {"p": "SSIS \u2192 dbt", "n": "\u2014", "q": "Card `DailySalesAgg`", "a": "**Keep the table, copy no rows**", "w": "It's the package's output table; there's nothing to copy."}, {"p": "SSIS \u2192 dbt", "n": "\u2014", "q": "Close-out", "a": "Type: *\"Both cards answered. Save the package and DailySalesAgg to main and close out wave 1, then give me a final per-object status summary.\"*", "w": "AIM may not record card answers by itself (K-16)."}, {"p": "SSIS \u2192 dbt", "n": "40", "q": "Stop the local data copy service?", "a": "**Stop it now** (recommended)", "w": "Stops warehouse use."}, {"p": "SSIS \u2192 dbt", "n": "41", "q": "Run the `daily_sales_agg` task graph once in Snowflake?", "a": "Optional: **Run it once**", "w": "Demo only; it fills `DailySalesAgg`."}];
+const qaPhases = [...new Set(QA.map(q=>q.p))]; let curP = 'All';
+const at = document.getElementById('ansTabs');
+['All',...qaPhases].forEach(p => { const b = document.createElement('button'); b.textContent = p; if (p==='All') b.classList.add('active');
+  b.onclick = () => { curP = p; at.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b)); renderQA(); }; at.appendChild(b); });
+const md = t => t.replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function renderQA() { const q = (document.getElementById('ansQ').value||'').toLowerCase();
+  const rows = QA.filter(r => (curP==='All'||r.p===curP) && (r.q+r.a+r.w+r.p).toLowerCase().includes(q));
+  document.getElementById('ansT').innerHTML = '<tr><th>#</th><th>AIM asks</th><th>Answer</th><th>Why</th></tr>' +
+    rows.map(r=>`<tr><td>${r.n}</td><td>${md(r.q)}<div class="kpi-l">${r.p}</div></td><td>${md(r.a)}</td><td>${md(r.w)}</td></tr>`).join(''); }
+document.getElementById('ansQ').oninput = renderQA; renderQA();
+
+selectT('FoodTruck');
+</script>
+</body>
+</html>
