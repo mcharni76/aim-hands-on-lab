@@ -230,14 +230,22 @@ AIM's data copy reads SQL Server through the Microsoft ODBC Driver 18. The drive
 
 ## Step 10: Snowflake AIM app
 
-1. Get the **Snowflake AIM for Data Warehouses** installer from the source Snowflake gave you for the lab (for example a download link or your Snowflake representative). The lab was written against version 2.55.0-Pr. A different version may show different screens.
-2. Open the downloaded disk image and drag the app into `/Applications`.
+1. Open the Snowflake AIM page and click **Download for free**:
+
+   ```bash
+   open "https://www.snowflake.com/en/migrate-to-the-cloud/modernization/"
+   ```
+
+   The lab was written against version 2.55.0-Pr. The page may offer a newer version, and newer versions can word their questions differently. Pick the equivalent **(recommended)** option unless the guide says otherwise.
+2. Open the downloaded installer and follow it. If it is a disk image, drag the app into `/Applications`.
 3. Open the app once and sign in, so it creates its settings.
 4. **Check:**
 
    ```bash
-   ls -d "/Applications/Snowflake AIM for Data Warehouses.app"
+   ls -d /Applications/Snowflake*AIM*.app
    ```
+
+   It should list the AIM app. The exact app name can differ between versions.
 
 ## Step 11: The `scai` command
 

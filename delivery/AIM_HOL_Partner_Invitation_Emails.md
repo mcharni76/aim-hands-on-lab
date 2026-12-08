@@ -30,7 +30,7 @@ Download: {{download_link}}
 It contains the student guide, the lab kit, and the SMELT source for both Mac types. Start with Exercise 0 in the guide. Appendix A lists everything to install, and `bash 00_prereqs.sh` checks your Mac and Snowflake account.
 
 **What you need**
-- A Mac with Docker Desktop and the Snowflake AIM app
+- A Mac with Docker Desktop and the Snowflake AIM app (free download: https://www.snowflake.com/en/migrate-to-the-cloud/modernization/)
 - A non-production Snowflake account, where you can create databases and warehouses (a trial works)
 
 **Questions? Join the clinic**
@@ -124,7 +124,6 @@ If you are stuck, reply with the exercise number and the message you see, and I 
 ## Still to confirm before sending
 
 - **Download link:** where the guide ZIP, lab kit ZIP and the two SMELT ZIPs are hosted. Partners need all four, and the correct SMELT for their Mac.
-- **AIM app source:** Appendix A, step 10 does not yet say where partners get the AIM app.
 - **Clinic date, time and link.**
 - **Badge delivery:** who sends the badge, and the issuing link.
 - **Contact address:** which mailbox partners should reply to.

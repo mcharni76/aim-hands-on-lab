@@ -1,5 +1,5 @@
-49b31a708ae014bf22fd569a634af4572a62f4af803de2e2f841baf78c3949e5  AIM-HOL-Partner-Package.zip
+4998bce07b94a21dc26e779e9a9bd6ce117377b973962a2b2800a70ee59eac7c  AIM-HOL-Partner-Package.zip
 d045e5c58673d1e25cd23e9601e218bedf195c8eda8cc8dcff310a1fa7211a95  aim-hol-kit.zip
-2976a53d03f565cdbc9e1f7593204d47192185f5febc0bb1794a1dbb19f96922  aim-hol-self-paced-mac.zip
+b575b3fbefe9baf6e448c61355e2f018dd6c9b2faccc3f6d3b75641bdcd74bf7  aim-hol-self-paced-mac.zip
 a0073e5060ce2c8caa431f363aa1c7ceb9c07bb1546871bae710ccb08ea87012  smelt-tastybytes-sql2022-darwin-amd64.zip
 4e047fc2c2c1a48db72a2d4e4cff561fb7639d3a658a2bb8debc51b4f24483ba  smelt-tastybytes-sql2022-darwin-arm64.zip

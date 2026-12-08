@@ -71,7 +71,7 @@ Then follow **Exercise 0** in the guide. **Appendix A** lists everything you nee
 
 - A Mac, Apple Silicon or Intel
 - A non-production Snowflake account where you can create databases and warehouses (a trial works)
-- Docker Desktop and the Snowflake AIM app (Appendix A explains how to install them)
+- Docker Desktop and the Snowflake AIM app. AIM is a free download: https://www.snowflake.com/en/migrate-to-the-cloud/modernization/ (click Download for free). Appendix A explains how to install both
 
 ## Earn your badge
 

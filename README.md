@@ -147,7 +147,7 @@ Exercise 10 links the online form. It scores 5 knowledge questions and 5 checks 
 
 - A Mac, Apple Silicon or Intel
 - Docker Desktop
-- The Snowflake AIM app (the lab was written against version 2.55.0-Pr, and newer versions may word questions differently)
+- The Snowflake AIM app, a free download: [Download Snowflake AIM](https://www.snowflake.com/en/migrate-to-the-cloud/modernization/) (the lab was written against version 2.55.0-Pr, and newer versions may word questions differently)
 - Snowflake CLI, Python 3.10+, Git, and the Microsoft ODBC Driver 18
 - A **non-production** Snowflake account where you can create databases and warehouses (a trial works)
 - A Snowflake network policy that allows your current IP
