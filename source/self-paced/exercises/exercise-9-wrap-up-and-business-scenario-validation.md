@@ -168,4 +168,5 @@ snow sql -c "$SF_CONN" -D db="$TGT_DB" -f self-paced/sql/etl_state.sql
 
 - **You built:** a migrated and tested TastyBytes database in Snowflake, proven with business queries and a cost report.
 - **Business impact:** the same path works for a real SQL Server, with real volumes and a real SSIS runtime to compare against.
-- **Where next:** log anything new with the template at the bottom of `KNOWN_ISSUES.md`, then try the flow on one of your own databases.
+- **Next:** [Exercise 10](#exercise-10-badge-and-feedback), then the [AIM badge form](https://docs.google.com/forms/d/e/1FAIpQLSeE8YHvXnrLFoXV2rYpR5EqxDRHf-yw7r8ENB2HpjubPm8n8w/viewform).
+- **Where else:** log anything new with the template at the bottom of `KNOWN_ISSUES.md`, then try the flow on one of your own databases.

@@ -88,6 +88,12 @@ graph LR
 
 > **Key point:** AIM produces real, deployable code. Only the data is synthetic.
 
+## How you finish
+
+At the end you take a short online form. It scores 5 knowledge questions and 5 checks from your own Mac and Snowflake account. 8 of 10 points earns the **AIM Practitioner** badge.
+
+> **Badge form:** [Take the AIM badge form](https://docs.google.com/forms/d/e/1FAIpQLSeE8YHvXnrLFoXV2rYpR5EqxDRHf-yw7r8ENB2HpjubPm8n8w/viewform)
+
 ## Before you start
 
 - You need a Mac, a Snowflake account where you may create objects, and about 4.5 hours.

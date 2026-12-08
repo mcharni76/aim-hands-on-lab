@@ -9,6 +9,8 @@ A self-paced lab. You migrate a synthetic SQL Server 2022 database (TastyBytes) 
 - **Platform:** a Mac with Docker Desktop and the Snowflake AIM app
 - **Time:** about 4.5 hours. The times are estimates and vary with AI and network wait time
 
+> **Badge form:** when you finish, take the [AIM badge form](https://docs.google.com/forms/d/e/1FAIpQLSeE8YHvXnrLFoXV2rYpR5EqxDRHf-yw7r8ENB2HpjubPm8n8w/viewform). It is scored instantly: 8 of 10 points earns the **AIM Practitioner** badge.
+
 ## What you will learn
 
 - What AIM does and how its phases fit together
@@ -40,7 +42,7 @@ A self-paced lab. You migrate a synthetic SQL Server 2022 database (TastyBytes) 
 | [7. Tests](#exercise-7-tests-view-function-procedure) | View, function and procedure | 30 min |
 | [8. SSIS to dbt](#exercise-8-ssis-to-dbt) | Stabilize and deploy dbt | 30 min |
 | [9. Wrap-up](#exercise-9-wrap-up-and-business-scenario-validation) | Business validation and cost report | 30 min |
-| [10. Badge quiz and feedback](#exercise-10-badge-and-feedback) | Technical checks, 20-question quiz and feedback in one online form | 30 min |
+| [10. Badge form and feedback](#exercise-10-badge-and-feedback) | 10 scored questions (5 knowledge, 5 checks) and feedback in one online form | 20 min |
 | [Appendix A](#appendix-a-install-prerequisites) | Install every prerequisite on a Mac | once |
 
 ## Current state to target state
@@ -104,7 +106,7 @@ Everything is installed step by step in [Appendix A](#appendix-a-install-prerequ
 cd ~/aim-hol/aim-hol-kit && source self-paced/scripts/session.sh
 ```
 
-- **Badge:** the online form in Exercise 10 scores you automatically. 24 of 30 points earns the AIM Practitioner badge.
+- **Badge:** the online form in Exercise 10 scores you automatically. 8 of 10 points earns the AIM Practitioner badge.
 - **Expected results** follow each step. Synthetic data is the same for everyone, so row counts and query results should match exactly. AI credits and timings are the author's reference values and will differ.
 - **AIM version:** the questions and answers were captured with AIM 2.55.0-Pr. A newer version may word a question differently. Choose the equivalent **(recommended)** option unless this guide says otherwise.
 - **K-numbers** such as K-13 refer to `KNOWN_ISSUES.md` in the kit.

@@ -75,7 +75,7 @@ Then follow **Exercise 0** in the guide. **Appendix A** lists everything you nee
 
 ## Earn your badge
 
-When you finish, open the online form linked in Exercise 10. It scores a 20-question quiz and five checks from your own database. 24 of 30 points earns the **AIM Practitioner** badge. A company with 2 or more Practitioners earns **AIM Preferred Partner**.
+When you finish, open the online form linked in Exercise 10. It scores 5 knowledge questions and 5 checks from your own Mac and Snowflake database. 8 of 10 points earns the **AIM Practitioner** badge. A company with 2 or more Practitioners earns **AIM Preferred Partner**.
 
 ## Questions
 

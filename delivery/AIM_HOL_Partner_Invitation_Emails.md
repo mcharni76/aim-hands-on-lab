@@ -18,10 +18,10 @@ You migrate a SQL Server 2022 database to your own Snowflake account with the Sn
 **How it works**
 - **Self-paced:** you run it on your own Mac, Apple Silicon or Intel, when it suits you. It takes about 4.5 hours.
 - **Everything is written down:** one offline guide with every command, every AIM answer and the fixes for the issues we met.
-- **Prove it:** a short script reads your own database, and an online form scores a 20-question quiz and your results immediately.
+- **Prove it:** a short script reads your own database, and an online form scores 10 questions (5 knowledge, 5 checks from your own Mac and Snowflake) immediately.
 
 **Badges**
-- **AIM Practitioner** for each person who scores 24 of 30 (80%) on the form.
+- **AIM Practitioner** for each person who scores 8 of 10 (80%) on the form.
 - **AIM Preferred Partner** for each company with **2 or more** AIM Practitioners.
 
 **Get the package**

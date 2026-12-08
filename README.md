@@ -20,7 +20,7 @@ A self-paced lab. You migrate a synthetic SQL Server 2022 database (TastyBytes) 
 
 | Badge | For | How you earn it |
 |---|---|---|
-| **AIM Practitioner** | An individual | Score 24 of 30 points (80%) on the online form |
+| **AIM Practitioner** | An individual | Score 8 of 10 points (80%) on the online form |
 | **AIM Preferred Partner** | A company | The company has 2 or more AIM Practitioners |
 
 ## Step 1: Download the package
@@ -141,7 +141,7 @@ Every exercise ends with a **Verify** checklist. Do not continue until it is all
 
 ## Step 5: Earn your badge
 
-Exercise 10 links the online form. It scores a 20-question quiz and five checks that you read from your own Snowflake database. Your score appears when you submit.
+Exercise 10 links the online form. It scores 5 knowledge questions and 5 checks that you read from your own Mac and Snowflake database. Your score appears when you submit.
 
 ## What you need before you start
 
