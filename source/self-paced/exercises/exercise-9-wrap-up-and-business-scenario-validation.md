@@ -30,7 +30,7 @@ graph LR
 1. Stop the lab clock.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh stop
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh stop
    ```
 
 ## Business Scenario Validation
@@ -133,7 +133,9 @@ snow sql -c "$SF_CONN" -D db="$TGT_DB" -f self-paced/sql/etl_state.sql
 - Active time in the author's first full run was about 7h44m, of which the AIM agent worked about 1.6 to 2.5 hours. A self-paced run that avoids the dead ends should be shorter.
 - Treat your numbers as yours. Credits depend on your account, model and the questions you ask.
 
-## Task 3: Clean up (optional)
+## Task 3: Clean up (optional, after Exercise 10)
+
+> **Wait until after Exercise 10:** Exercise 10 runs technical badge checks against both the SQL Server container and your Snowflake target database. Complete [Exercise 10](#exercise-10-badge-and-feedback) first, then return here if you want to clean up.
 
 1. Remove the SQL Server container and its data.
 

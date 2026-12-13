@@ -501,7 +501,7 @@ An AIM project folder with the SQL Server code extracted, the SSIS package added
 1. Load your variables.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh
    ```
 
 2. Preview the steps.
@@ -634,7 +634,7 @@ The first orchestrator start applies 92 framework migrations into the `SNOWCONVE
 1. Load your variables.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh
    ```
 
 2. Preview.
@@ -751,7 +751,7 @@ A full assessment of the converted project, with an HTML report.
 1. Load your variables and mark the phase.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark assessment
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark assessment
    ```
 
 2. Open the project folder in AIM.
@@ -767,12 +767,13 @@ A full assessment of the converted project, with an HTML report.
    ```
 
 3. Check you land on **Run assessment**. The header may show *No profile* or *Database Bindings: None*. Both are normal here (K-10).
+   - If AIM opens on an earlier stage (such as *Extract* or *Convert*) instead of **Run assessment**, do not re-run those stages. Select **Run assessment** in the workflow sidebar, or choose *Open project* and pick `$PROJECT_DIR`.
 
 ## Task 2: Answer the assessment questions
 
 | AIM asks | You answer | Why |
 |---|---|---|
-| How much of the assessment do you want to run? | **Full** | Gives use cases, waves, AI analyses and the report. *Waves only* is free but has no report |
+| How much of the assessment do you want to run? | **Full** | Gives use cases, waves, AI analyses and the report. *Waves only* is free but has no report. Takes a few minutes |
 | What else do you want? (Extended Events ...) | **None of these** | The container has no Extended Events captures |
 | Include a Conversion Issues report? | **Yes** | Ranks the 2 EWIs |
 | Assessment name | Accept the default | |
@@ -805,6 +806,11 @@ Do **not** use the HTML download button. It saves only the front page and every 
    ```
 
 **Reference** (author&#x27;s run): about 4.29 AI credits for the assessment. Yours will differ.
+
+**Expected Key findings in the report** (all normal at this stage):
+- **4 missing objects** (including `DailySalesAgg`): SMELT&#x27;s DDL does not include `DailySalesAgg`. You will supply the kit&#x27;s `DailySalesAgg.sql` in Exercise 8.
+- **`TOP PERCENT` needs a manual rewrite:** this is the expected conversion issue in `vw_TopSellingItems`. You will fix it in Exercise 7.
+- **AI review of the SSIS package was not run:** assessment only builds the ETL baseline. The AI-assisted SSIS to dbt conversion runs in Exercise 8.
 
 ## Verify
 
@@ -853,10 +859,12 @@ A saved `sandbox` profile, a choice of ETL path (dbt) and the data-movement sett
 1. Mark the phase.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark setup
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark setup
    ```
 
-2. Answer AIM&#x27;s questions:
+2. In AIM, click **Continue** (or select **Migration setup** in the workflow sidebar) and answer AIM&#x27;s questions:
+
+   Note: selecting **Local (this machine)** may pause for about 1 minute while the orchestrator starts.
 
 | AIM asks | You answer | Why |
 |---|---|---|
@@ -946,7 +954,7 @@ The database, schemas and 10 tables plus `etl_logs` in Snowflake, with all **185
 1. Mark the phase.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark wave1
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark wave1
    ```
 
 2. Answer AIM:
@@ -981,7 +989,7 @@ AIM reports that **`TastyBytes.Country` failed to deploy**. The converter turned
 | Validate the 11 copied tables now? | **Yes, validate the data** |
 | Save the completed objects and continue? | **Save and continue** (commits to `main`) |
 
-2. Know what is happening. AIM&#x27;s local orchestrator reads SQL Server through ODBC and writes to Snowflake, then compares both sides.
+2. Know what is happening. AIM&#x27;s local orchestrator reads SQL Server through ODBC and writes to Snowflake, then compares both sides. This runs ~14,000 small queries and takes a few minutes with little visible progress.
 
 ## Task 4: Check the row counts yourself
 
@@ -1076,7 +1084,7 @@ Tests for `vw_TopSellingItems`, `fn_FormatCustomerName` and `sp_UpdateInventory`
 1. Mark the phase.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark tests
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark tests
    ```
 
 2. Answer AIM:
@@ -1183,7 +1191,7 @@ The tests run against SQL Server, where the original behaviour lives, and agains
 1. Mark the phase.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark ssis
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh mark ssis
    ```
 
 2. Print the DDL path that AIM will ask for.
@@ -1200,7 +1208,7 @@ The tests run against SQL Server, where the original behaviour lives, and agains
 | `TastyBytes.DailySalesAgg` exists neither on SQL Server nor in the project | **Register its real DDL** | The table is missing from the SMELT DDL (K-14) |
 | Where is the CREATE TABLE script? | Paste the path from step 2 | Created by the `ssis` stage in Exercise 2 |
 | Start stabilizing the package? | **Start stabilization** | |
-| Apply the column-type repair to the final model? | **Apply and deploy** | |
+| Apply the column-type repair to the final model? | **Apply and deploy** | Aligns the dbt model output types with `DailySalesAgg` |
 
 ## Task 2: The helper that does not compile
 
@@ -1300,7 +1308,7 @@ Proof that the whole chain works, and your own time and cost numbers.
 1. Stop the lab clock.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh stop
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh &amp;&amp; bash 04_usage.sh stop
    ```
 
 ## Business Scenario Validation
@@ -1403,7 +1411,9 @@ snow sql -c &quot;$SF_CONN&quot; -D db=&quot;$TGT_DB&quot; -f self-paced/sql/etl
 - Active time in the author&#x27;s first full run was about 7h44m, of which the AIM agent worked about 1.6 to 2.5 hours. A self-paced run that avoids the dead ends should be shorter.
 - Treat your numbers as yours. Credits depend on your account, model and the questions you ask.
 
-## Task 3: Clean up (optional)
+## Task 3: Clean up (optional, after Exercise 10)
+
+&gt; **Wait until after Exercise 10:** Exercise 10 runs technical badge checks against both the SQL Server container and your Snowflake target database. Complete [Exercise 10](#exercise-10-badge-and-feedback) first, then return here if you want to clean up.
 
 1. Remove the SQL Server container and its data.
 
@@ -1477,7 +1487,7 @@ You will answer questions 6 to 10 from the output of these commands. They only r
 1. Load your variables.
 
    ```bash
-   cd &quot;$HOL_DIR&quot; &amp;&amp; source self-paced/scripts/session.sh
+   cd &quot;${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}&quot; &amp;&amp; source self-paced/scripts/session.sh
    ```
 
 2. **Local check (question 6).** Check your SQL Server source on your Mac.
@@ -1708,7 +1718,7 @@ Run these as a user with the right role. You only need to change what is missing
    ```
 
    - If it prints a name, unset it for this window with `unset SNOWFLAKE_DEFAULT_CONNECTION_NAME`.
-   - Every lab command also passes `-c &quot;$SF_CONN&quot;`, so the lab works either way.
+   - Every lab command also passes `-c &quot;$SF_CONN&quot;` (which you will set in Exercise 0), so the lab works either way.
 
 ## Step 7: Rosetta (Apple Silicon only)
 
@@ -1810,7 +1820,7 @@ AIM&#x27;s data copy reads SQL Server through the Microsoft ODBC Driver 18. The 
 
 `scai` is the command-line tool inside the AIM app. The lab scripts call it, so it must be on your `PATH`.
 
-1. Let the lab script link it. Run it from the kit folder (the one that contains `00_prereqs.sh`).
+1. Let the lab script link it. Run it from your unpacked `aim-hol-kit` folder (the one that contains `00_prereqs.sh`; see Step 12 below if you have not unpacked it yet).
 
    ```bash
    bash 00_prereqs.sh --section tools --fix

@@ -33,7 +33,7 @@ You will answer questions 6 to 10 from the output of these commands. They only r
 1. Load your variables.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh
    ```
 
 2. **Local check (question 6).** Check your SQL Server source on your Mac.

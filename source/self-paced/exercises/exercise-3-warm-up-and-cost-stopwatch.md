@@ -32,7 +32,7 @@ The first orchestrator start applies 92 framework migrations into the `SNOWCONVE
 1. Load your variables.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh
    ```
 
 2. Preview.

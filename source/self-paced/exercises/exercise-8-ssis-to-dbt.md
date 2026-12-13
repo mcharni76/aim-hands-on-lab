@@ -29,7 +29,7 @@ graph LR
 1. Mark the phase.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh mark ssis
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh mark ssis
    ```
 
 2. Print the DDL path that AIM will ask for.
@@ -46,7 +46,7 @@ graph LR
 | `TastyBytes.DailySalesAgg` exists neither on SQL Server nor in the project | **Register its real DDL** | The table is missing from the SMELT DDL (K-14) |
 | Where is the CREATE TABLE script? | Paste the path from step 2 | Created by the `ssis` stage in Exercise 2 |
 | Start stabilizing the package? | **Start stabilization** | |
-| Apply the column-type repair to the final model? | **Apply and deploy** | |
+| Apply the column-type repair to the final model? | **Apply and deploy** | Aligns the dbt model output types with `DailySalesAgg` |
 
 ## Task 2: The helper that does not compile
 

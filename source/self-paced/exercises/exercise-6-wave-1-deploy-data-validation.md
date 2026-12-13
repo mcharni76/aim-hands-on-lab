@@ -30,7 +30,7 @@ graph LR
 1. Mark the phase.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh mark wave1
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh mark wave1
    ```
 
 2. Answer AIM:
@@ -65,7 +65,7 @@ AIM reports that **`TastyBytes.Country` failed to deploy**. The converter turned
 | Validate the 11 copied tables now? | **Yes, validate the data** |
 | Save the completed objects and continue? | **Save and continue** (commits to `main`) |
 
-2. Know what is happening. AIM's local orchestrator reads SQL Server through ODBC and writes to Snowflake, then compares both sides.
+2. Know what is happening. AIM's local orchestrator reads SQL Server through ODBC and writes to Snowflake, then compares both sides. This runs ~14,000 small queries and takes a few minutes with little visible progress.
 
 ## Task 4: Check the row counts yourself
 

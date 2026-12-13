@@ -149,7 +149,7 @@ Run these as a user with the right role. You only need to change what is missing
    ```
 
    - If it prints a name, unset it for this window with `unset SNOWFLAKE_DEFAULT_CONNECTION_NAME`.
-   - Every lab command also passes `-c "$SF_CONN"`, so the lab works either way.
+   - Every lab command also passes `-c "$SF_CONN"` (which you will set in Exercise 0), so the lab works either way.
 
 ## Step 7: Rosetta (Apple Silicon only)
 
@@ -251,7 +251,7 @@ AIM's data copy reads SQL Server through the Microsoft ODBC Driver 18. The drive
 
 `scai` is the command-line tool inside the AIM app. The lab scripts call it, so it must be on your `PATH`.
 
-1. Let the lab script link it. Run it from the kit folder (the one that contains `00_prereqs.sh`).
+1. Let the lab script link it. Run it from your unpacked `aim-hol-kit` folder (the one that contains `00_prereqs.sh`; see Step 12 below if you have not unpacked it yet).
 
    ```bash
    bash 00_prereqs.sh --section tools --fix

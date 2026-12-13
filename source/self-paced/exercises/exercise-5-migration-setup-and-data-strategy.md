@@ -29,10 +29,12 @@ graph LR
 1. Mark the phase.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh mark setup
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh mark setup
    ```
 
-2. Answer AIM's questions:
+2. In AIM, click **Continue** (or select **Migration setup** in the workflow sidebar) and answer AIM's questions:
+
+   Note: selecting **Local (this machine)** may pause for about 1 minute while the orchestrator starts.
 
 | AIM asks | You answer | Why |
 |---|---|---|

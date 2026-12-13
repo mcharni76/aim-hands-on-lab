@@ -36,7 +36,7 @@ graph LR
 1. Load your variables and mark the phase.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh mark assessment
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh mark assessment
    ```
 
 2. Open the project folder in AIM.
@@ -52,12 +52,13 @@ graph LR
    ```
 
 3. Check you land on **Run assessment**. The header may show *No profile* or *Database Bindings: None*. Both are normal here (K-10).
+   - If AIM opens on an earlier stage (such as *Extract* or *Convert*) instead of **Run assessment**, do not re-run those stages. Select **Run assessment** in the workflow sidebar, or choose *Open project* and pick `$PROJECT_DIR`.
 
 ## Task 2: Answer the assessment questions
 
 | AIM asks | You answer | Why |
 |---|---|---|
-| How much of the assessment do you want to run? | **Full** | Gives use cases, waves, AI analyses and the report. *Waves only* is free but has no report |
+| How much of the assessment do you want to run? | **Full** | Gives use cases, waves, AI analyses and the report. *Waves only* is free but has no report. Takes a few minutes |
 | What else do you want? (Extended Events ...) | **None of these** | The container has no Extended Events captures |
 | Include a Conversion Issues report? | **Yes** | Ranks the 2 EWIs |
 | Assessment name | Accept the default | |
@@ -90,6 +91,11 @@ Do **not** use the HTML download button. It saves only the front page and every 
    ```
 
 **Reference** (author's run): about 4.29 AI credits for the assessment. Yours will differ.
+
+**Expected Key findings in the report** (all normal at this stage):
+- **4 missing objects** (including `DailySalesAgg`): SMELT's DDL does not include `DailySalesAgg`. You will supply the kit's `DailySalesAgg.sql` in Exercise 8.
+- **`TOP PERCENT` needs a manual rewrite:** this is the expected conversion issue in `vw_TopSellingItems`. You will fix it in Exercise 7.
+- **AI review of the SSIS package was not run:** assessment only builds the ETL baseline. The AI-assisted SSIS to dbt conversion runs in Exercise 8.
 
 ## Verify
 

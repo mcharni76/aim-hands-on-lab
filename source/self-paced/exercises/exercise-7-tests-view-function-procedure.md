@@ -32,7 +32,7 @@ graph LR
 1. Mark the phase.
 
    ```bash
-   cd "$HOL_DIR" && source self-paced/scripts/session.sh && bash 04_usage.sh mark tests
+   cd "${HOL_DIR:-$HOME/aim-hol/aim-hol-kit}" && source self-paced/scripts/session.sh && bash 04_usage.sh mark tests
    ```
 
 2. Answer AIM:
