@@ -10,8 +10,8 @@
 
 ## What this earns you
 
-- **AIM Practitioner:** you score 8 or more of 10 points (80%). The badge is sent to the email address you enter.
-- **AIM Preferred Partner:** awarded to a company that has 2 or more AIM Practitioners.
+- **AIM Expert:** you score 8 or more of 10 points (80%). The badge is sent to the email address you enter.
+- **AIM Preferred Partner:** awarded to a company that has 2 or more AIM Experts.
 
 The form scores itself and shows your result as soon as you submit. There is nothing to email.
 

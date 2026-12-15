@@ -90,7 +90,7 @@ graph LR
 
 ## How you finish
 
-At the end you take a short online form. It scores 5 knowledge questions and 5 checks from your own Mac and Snowflake account. 8 of 10 points earns the **AIM Practitioner** badge.
+At the end you take a short online form. It scores 5 knowledge questions and 5 checks from your own Mac and Snowflake account. 8 of 10 points earns the **AIM Expert** badge.
 
 > **Badge form:** [Take the AIM badge form](https://docs.google.com/forms/d/e/1FAIpQLSeE8YHvXnrLFoXV2rYpR5EqxDRHf-yw7r8ENB2HpjubPm8n8w/viewform)
 
